@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+
+<rect x="0" y="0" width="640" height="480" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">2. AD8232 single-lead ECG module</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">Amplifies (x1100) and filters (0.5-40 Hz) the heart signal</text>
+<rect x="230" y="168" width="271.25" height="217" rx="9.3" fill="#c62828" stroke="#7f1414" stroke-width="2.33"/>
+<circle cx="245.5" cy="183.5" r="6.98" fill="#ffffff" stroke="#e3a1a1" stroke-width="2.33"/>
+<circle cx="485.75" cy="183.5" r="6.98" fill="#ffffff" stroke="#e3a1a1" stroke-width="2.33"/>
+<circle cx="245.5" cy="369.5" r="6.98" fill="#ffffff" stroke="#e3a1a1" stroke-width="2.33"/>
+<circle cx="485.75" cy="369.5" r="6.98" fill="#ffffff" stroke="#e3a1a1" stroke-width="2.33"/>
+<rect x="294.02" y="183.97" width="141.67" height="17.67" rx="1.5" fill="#1b1b1b"/>
+<rect x="298.2" y="188.15" width="9.3" height="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="300.99" y="190.94" width="3.72" height="3.72" fill="#7a5c12"/>
+<rect x="323" y="188.15" width="9.3" height="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="325.79" y="190.94" width="3.72" height="3.72" fill="#7a5c12"/>
+<rect x="347.8" y="188.15" width="9.3" height="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="350.59" y="190.94" width="3.72" height="3.72" fill="#7a5c12"/>
+<rect x="372.6" y="188.15" width="9.3" height="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="375.39" y="190.94" width="3.72" height="3.72" fill="#7a5c12"/>
+<rect x="397.4" y="188.15" width="9.3" height="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="400.19" y="190.94" width="3.72" height="3.72" fill="#7a5c12"/>
+<rect x="422.2" y="188.15" width="9.3" height="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="424.99" y="190.94" width="3.72" height="3.72" fill="#7a5c12"/>
+<text x="302.85" y="208.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.16" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 302.85 208.3)">GND</text>
+<text x="327.65" y="208.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.16" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 327.65 208.3)">3.3V</text>
+<text x="352.45" y="208.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.16" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 352.45 208.3)">OUTPUT</text>
+<text x="377.25" y="208.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.16" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 377.25 208.3)">LO-</text>
+<text x="402.05" y="208.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.16" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 402.05 208.3)">LO+</text>
+<text x="426.85" y="208.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.16" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 426.85 208.3)">SDN</text>
+<rect x="357.1" y="279.6" width="40.3" height="40.3" rx="3.1" fill="#1b1b1b"/>
+<text x="377.25" y="330.75" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.62" fill="#ffffff" text-anchor="middle" font-weight="600" dominant-baseline="central">AD8232</text>
+<rect x="416" y="285.8" width="7.75" height="15.5" fill="#b08d57"/>
+<rect x="416" y="307.5" width="7.75" height="15.5" fill="#6d4c41"/>
+<rect x="429.95" y="285.8" width="7.75" height="15.5" fill="#b08d57"/>
+<rect x="429.95" y="307.5" width="7.75" height="15.5" fill="#6d4c41"/>
+<rect x="443.9" y="285.8" width="7.75" height="15.5" fill="#b08d57"/>
+<rect x="443.9" y="307.5" width="7.75" height="15.5" fill="#6d4c41"/>
+<rect x="457.85" y="285.8" width="7.75" height="15.5" fill="#b08d57"/>
+<rect x="457.85" y="307.5" width="7.75" height="15.5" fill="#6d4c41"/>
+<circle cx="462.5" cy="261" r="6.2" fill="#ff5252" stroke="#ffffff" stroke-width="1.24"/>
+<text x="462.5" y="245.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.95" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">♥</text>
+<rect x="208.3" y="267.2" width="83.7" height="55.8" rx="4.65" fill="#202020" stroke="#000" stroke-width="1.55"/>
+<rect x="195.9" y="276.5" width="15.5" height="37.2" rx="3.1" fill="#2c2c2c"/>
+<circle cx="195.9" cy="295.1" r="7.75" fill="#777" stroke="#aaa" stroke-width="1.55"/>
+<circle cx="338.5" cy="360.2" r="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="1.55"/>
+<circle cx="338.5" cy="360.2" r="3.72" fill="#7a5c12"/>
+<text x="338.5" y="341.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.85" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">RA</text>
+<circle cx="385" cy="360.2" r="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="1.55"/>
+<circle cx="385" cy="360.2" r="3.72" fill="#7a5c12"/>
+<text x="385" y="341.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.85" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">LA</text>
+<circle cx="431.5" cy="360.2" r="9.3" fill="#d4af37" stroke="#8a6d1f" stroke-width="1.55"/>
+<circle cx="431.5" cy="360.2" r="3.72" fill="#7a5c12"/>
+<text x="431.5" y="341.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.85" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">RL</text>
+<text x="251.7" y="354" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.08" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">Heart Rate</text>
+<text x="251.7" y="367.95" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.08" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">Monitor</text>
+<rect x="24" y="66" width="362.72" height="62.4" rx="6" fill="#fff8e1" stroke="#f0c36d" stroke-width="1"/>
+<text x="34" y="81" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Header: GND, 3.3V, OUTPUT, LO-, LO+, SDN</text>
+<text x="34" y="97.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Power from the Uno 3.3V pin only (2.0-3.5 V part)</text>
+<text x="34" y="114.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">OUTPUT -&gt; A0, LO+ -&gt; D7, LO- -&gt; D8, SDN unconnected</text>
+<text x="150" y="296" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="end" font-weight="600" dominant-baseline="central">3.5 mm jack:</text>
+<text x="150" y="312" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#555" text-anchor="end" font-weight="normal" dominant-baseline="central">electrode cable</text>
+<text x="330" y="424" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#555" text-anchor="middle" font-weight="normal" dominant-baseline="central">RA / LA / RL pads: same signals as the jack (not used)</text>
+<text x="330" y="446" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#555" text-anchor="middle" font-weight="normal" dominant-baseline="central">Output idles near 1.5 V; HIGH on LO+ or LO- = an electrode is off</text>
+</svg>

@@ -1,0 +1,434 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="820" viewBox="0 0 1180 820">
+
+<rect x="0" y="0" width="1180" height="820" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">Wiring 6: ESP32 and level shifter -&gt; Uno</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">UART: Uno D1/D0 &lt;-&gt; shifter HV1/HV2 | LV1/LV2 &lt;-&gt; ESP32 GPIO16/GPIO17</text>
+<rect x="60" y="400" width="432" height="336" rx="10" fill="#00878f" stroke="#005c63" stroke-width="1.5"/>
+<circle cx="148" cy="720" r="9" fill="#ffffff" stroke="#b8c7c9" stroke-width="2"/>
+<circle cx="156" cy="416" r="9" fill="#ffffff" stroke="#b8c7c9" stroke-width="2"/>
+<circle cx="476" cy="688" r="9" fill="#ffffff" stroke="#b8c7c9" stroke-width="2"/>
+<circle cx="476" cy="512" r="9" fill="#ffffff" stroke="#b8c7c9" stroke-width="2"/>
+<rect x="20" y="454.4" width="112" height="76.8" rx="2" fill="#c9ced3" stroke="#7d868f" stroke-width="1.2"/>
+<rect x="24" y="468.4" width="30" height="48.8" fill="#9aa3ab"/>
+<text x="90" y="492.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9" fill="#4a5258" text-anchor="middle" font-weight="600" dominant-baseline="central">USB</text>
+<rect x="48.8" y="652.8" width="89.6" height="64" rx="3" fill="#222" stroke="#000" stroke-width="1"/>
+<circle cx="62.8" cy="684.8" r="9" fill="#555" stroke="#999" stroke-width="1"/>
+<text x="98.8" y="684.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9" fill="#ddd" text-anchor="middle" font-weight="600" dominant-baseline="central">DC</text>
+<rect x="120.8" y="414.4" width="26" height="26" rx="2" fill="#d9d9d9" stroke="#888" stroke-width="1"/>
+<circle cx="133.8" cy="427.4" r="8" fill="#c62828"/>
+<rect x="197.6" y="476.8" width="16" height="8" fill="#ffb300" stroke="#a87400" stroke-width="0.6"/>
+<text x="219.6" y="480.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="6.5" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">L</text>
+<rect x="197.6" y="494.4" width="16" height="8" fill="#ffb300" stroke="#a87400" stroke-width="0.6"/>
+<text x="219.6" y="498.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="6.5" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">TX</text>
+<rect x="197.6" y="512" width="16" height="8" fill="#ffb300" stroke="#a87400" stroke-width="0.6"/>
+<text x="219.6" y="516" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="6.5" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">RX</text>
+<rect x="424.8" y="470.4" width="16" height="8" fill="#43a047" stroke="#2a6b2d" stroke-width="0.6"/>
+<text x="420.8" y="474.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="6.5" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">ON</text>
+<rect x="191.2" y="568" width="50" height="20" rx="9" fill="#d7dbdf" stroke="#8b949c" stroke-width="1"/>
+<rect x="84" y="600" width="34" height="40" rx="2" fill="#2b2b2b"/>
+<rect x="249" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="249" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="265" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="265" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="281" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="281" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="297" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="297" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="313" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="313" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="329" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="329" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="345" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="345" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="361" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="361" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="377" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="377" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="393" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="393" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="409" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="409" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="425" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="425" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="441" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="441" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="457" y="599.8" width="6" height="6" fill="#c0c0c0"/>
+<rect x="457" y="656.6" width="6" height="6" fill="#c0c0c0"/>
+<rect x="244" y="604.8" width="224" height="52.8" rx="2" fill="#1d1d1d" stroke="#000" stroke-width="1"/>
+<circle cx="244" cy="631.2" r="7" fill="#00878f"/>
+<text x="356" y="631.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#cfcfcf" text-anchor="middle" font-weight="600" dominant-baseline="central">ATMEGA328P</text>
+<rect x="455.06" y="539.06" width="25.88" height="41.88" rx="1.5" fill="#1b1b1b"/>
+<rect x="457.4" y="573.4" width="5.2" height="5.2" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="458.96" y="574.96" width="2.08" height="2.08" fill="#7a5c12"/>
+<rect x="473.4" y="573.4" width="5.2" height="5.2" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="474.96" y="574.96" width="2.08" height="2.08" fill="#7a5c12"/>
+<rect x="457.4" y="557.4" width="5.2" height="5.2" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="458.96" y="558.96" width="2.08" height="2.08" fill="#7a5c12"/>
+<rect x="473.4" y="557.4" width="5.2" height="5.2" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="474.96" y="558.96" width="2.08" height="2.08" fill="#7a5c12"/>
+<rect x="457.4" y="541.4" width="5.2" height="5.2" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="458.96" y="542.96" width="2.08" height="2.08" fill="#7a5c12"/>
+<rect x="473.4" y="541.4" width="5.2" height="5.2" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="474.96" y="542.96" width="2.08" height="2.08" fill="#7a5c12"/>
+<text x="324" y="523.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="34" fill="#ffffff" text-anchor="middle" font-weight="700" dominant-baseline="central">UNO</text>
+<text x="324" y="551.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600" dominant-baseline="central">ARDUINO</text>
+<rect x="188.7" y="410.3" width="155.4" height="11.4" rx="1.5" fill="#1b1b1b"/>
+<rect x="191.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="193.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="207.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="209.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="223.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="225.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="239.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="241.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="255.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="257.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="271.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="273.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="287.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="289.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="303.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="305.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="319.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="321.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="335.4" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="337.2" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="358.3" y="410.3" width="123.4" height="11.4" rx="1.5" fill="#1b1b1b"/>
+<rect x="361" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="362.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="377" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="378.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="393" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="394.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="409" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="410.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="425" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="426.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="441" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="442.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="457" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="458.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="473" y="413" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="474.8" y="414.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<text x="194.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 194.4 425)">SCL</text>
+<text x="210.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 210.4 425)">SDA</text>
+<text x="226.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 226.4 425)">AREF</text>
+<text x="242.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 242.4 425)">GND</text>
+<text x="258.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 258.4 425)">13</text>
+<text x="274.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 274.4 425)">12</text>
+<text x="290.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 290.4 425)">~11</text>
+<text x="306.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 306.4 425)">~10</text>
+<text x="322.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 322.4 425)">~9</text>
+<text x="338.4" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 338.4 425)">8</text>
+<text x="364" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 364 425)">7</text>
+<text x="380" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 380 425)">~6</text>
+<text x="396" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 396 425)">~5</text>
+<text x="412" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 412 425)">4</text>
+<text x="428" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 428 425)">~3</text>
+<text x="444" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 444 425)">2</text>
+<text x="460" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 460 425)">TX 1</text>
+<text x="476" y="425" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central" transform="rotate(-90 476 425)">RX 0</text>
+<rect x="230.3" y="714.3" width="123.4" height="11.4" rx="1.5" fill="#1b1b1b"/>
+<rect x="233" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="234.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="249" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="250.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="265" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="266.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="281" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="282.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="297" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="298.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="313" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="314.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="329" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="330.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="345" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="346.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="374.3" y="714.3" width="91.4" height="11.4" rx="1.5" fill="#1b1b1b"/>
+<rect x="377" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="378.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="393" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="394.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="409" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="410.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="425" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="426.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="441" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="442.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="457" y="717" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="458.8" y="718.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<text x="236" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 236 711)">NC</text>
+<text x="252" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 252 711)">IOREF</text>
+<text x="268" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 268 711)">RESET</text>
+<text x="284" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 284 711)">3.3V</text>
+<text x="300" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 300 711)">5V</text>
+<text x="316" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 316 711)">GND</text>
+<text x="332" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 332 711)">GND</text>
+<text x="348" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 348 711)">VIN</text>
+<text x="380" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 380 711)">A0</text>
+<text x="396" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 396 711)">A1</text>
+<text x="412" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 412 711)">A2</text>
+<text x="428" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 428 711)">A3</text>
+<text x="444" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 444 711)">A4</text>
+<text x="460" y="711" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central" transform="rotate(-90 460 711)">A5</text>
+<text x="335.2" y="464" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">DIGITAL (PWM ~)</text>
+<text x="292" y="668.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">POWER</text>
+<text x="420" y="668.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">ANALOG IN</text>
+<circle cx="476" cy="416" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<circle cx="460" cy="416" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<rect x="560" y="120" width="154" height="168" rx="7" fill="#c62828" stroke="#7f1414" stroke-width="2.1"/>
+<rect x="567.42" y="140.02" width="15.96" height="127.96" rx="1.5" fill="#1b1b1b"/>
+<rect x="571.2" y="143.8" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="573.72" y="146.32" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="571.2" y="166.2" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="573.72" y="168.72" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="571.2" y="188.6" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="573.72" y="191.12" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="571.2" y="211" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="573.72" y="213.52" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="571.2" y="233.4" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="573.72" y="235.92" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="571.2" y="255.8" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="573.72" y="258.32" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="690.62" y="140.02" width="15.96" height="127.96" rx="1.5" fill="#1b1b1b"/>
+<rect x="694.4" y="143.8" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="696.92" y="146.32" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="694.4" y="166.2" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="696.92" y="168.72" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="694.4" y="188.6" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="696.92" y="191.12" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="694.4" y="211" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="696.92" y="213.52" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="694.4" y="233.4" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="696.92" y="235.92" width="3.36" height="3.36" fill="#7a5c12"/>
+<rect x="694.4" y="255.8" width="8.4" height="8.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="696.92" y="258.32" width="3.36" height="3.36" fill="#7a5c12"/>
+<text x="588" y="148" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV1</text>
+<text x="686" y="148" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV1</text>
+<text x="588" y="170.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV2</text>
+<text x="686" y="170.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV2</text>
+<text x="588" y="192.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV</text>
+<text x="686" y="192.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV</text>
+<text x="588" y="215.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="686" y="215.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="588" y="237.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV3</text>
+<text x="686" y="237.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV3</text>
+<text x="588" y="260" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV4</text>
+<text x="686" y="260" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV4</text>
+<rect x="627.2" y="150.8" width="19.6" height="14" rx="1.4" fill="#1b1b1b"/>
+<rect x="630" y="167.6" width="14" height="5.6" fill="#d9c7a0"/>
+<rect x="627.2" y="181.6" width="19.6" height="14" rx="1.4" fill="#1b1b1b"/>
+<rect x="630" y="198.4" width="14" height="5.6" fill="#d9c7a0"/>
+<rect x="627.2" y="212.4" width="19.6" height="14" rx="1.4" fill="#1b1b1b"/>
+<rect x="630" y="229.2" width="14" height="5.6" fill="#d9c7a0"/>
+<rect x="627.2" y="243.2" width="19.6" height="14" rx="1.4" fill="#1b1b1b"/>
+<rect x="630" y="260" width="14" height="5.6" fill="#d9c7a0"/>
+<text x="637" y="275.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" fill="#ffffff" text-anchor="middle" font-weight="600" dominant-baseline="central">BSS138</text>
+<rect x="900" y="150" width="150" height="330" rx="6" fill="#1e2a32" stroke="#000" stroke-width="1.5"/>
+<rect x="928" y="158" width="94" height="150" rx="2" fill="#24384a" stroke="#101a22" stroke-width="1"/>
+<polyline points="936,184 940,166 946,166 946,184 953,184 953,166 959,166 959,184 966,184 966,166 972,166 972,184 979,184 979,166 985,166 985,184 992,184 992,166 998,166 998,184 1005,184 1005,166 1011,166 1011,184 1018,184" fill="none" stroke="#c9a227" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="933" y="196" width="84" height="104" rx="2" fill="#cfd3d6" stroke="#8c9297" stroke-width="1"/>
+<text x="975" y="232" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#4b5157" text-anchor="middle" font-weight="700" dominant-baseline="central">ESP32-</text>
+<text x="975" y="246" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#4b5157" text-anchor="middle" font-weight="700" dominant-baseline="central">WROOM-32</text>
+<text x="975" y="266" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.5" fill="#4b5157" text-anchor="middle" font-weight="normal" dominant-baseline="central">Wi-Fi + BT</text>
+<rect x="950" y="330" width="26" height="18" rx="1" fill="#1b1b1b"/>
+<rect x="982" y="364" width="22" height="22" rx="1" fill="#1b1b1b"/>
+<rect x="942" y="412" width="16" height="16" rx="1" fill="#d0d0d0" stroke="#777" stroke-width="0.8"/>
+<circle cx="950" cy="420" r="4.5" fill="#3a3a3a"/>
+<text x="950" y="436" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="6.5" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">EN</text>
+<rect x="996" y="412" width="16" height="16" rx="1" fill="#d0d0d0" stroke="#777" stroke-width="0.8"/>
+<circle cx="1004" cy="420" r="4.5" fill="#3a3a3a"/>
+<text x="1004" y="436" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="6.5" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">BOOT</text>
+<rect x="957" y="450" width="36" height="36" rx="2" fill="#c9ced3" stroke="#7d868f" stroke-width="1"/>
+<text x="975" y="468" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7" fill="#4a5258" text-anchor="middle" font-weight="600" dominant-baseline="central">USB</text>
+<rect x="906.3" y="214.3" width="11.4" height="235.4" rx="1.5" fill="#1b1b1b"/>
+<rect x="909" y="217" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="218.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="233" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="234.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="249" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="250.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="265" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="266.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="281" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="282.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="297" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="298.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="313" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="314.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="329" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="330.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="345" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="346.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="361" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="362.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="377" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="378.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="393" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="394.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="409" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="410.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="425" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="426.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="909" y="441" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="910.8" y="442.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1032.3" y="214.3" width="11.4" height="235.4" rx="1.5" fill="#1b1b1b"/>
+<rect x="1035" y="217" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="218.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="233" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="234.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="249" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="250.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="265" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="266.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="281" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="282.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="297" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="298.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="313" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="314.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="329" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="330.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="345" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="346.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="361" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="362.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="377" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="378.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="393" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="394.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="409" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="410.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="425" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="426.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<rect x="1035" y="441" width="6" height="6" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="1036.8" y="442.8" width="2.4" height="2.4" fill="#7a5c12"/>
+<text x="920" y="220" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">EN</text>
+<text x="920" y="236" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">VP</text>
+<text x="920" y="252" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">VN</text>
+<text x="920" y="268" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D34</text>
+<text x="920" y="284" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D35</text>
+<text x="920" y="300" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D32</text>
+<text x="920" y="316" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D33</text>
+<text x="920" y="332" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D25</text>
+<text x="920" y="348" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D26</text>
+<text x="920" y="364" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D27</text>
+<text x="920" y="380" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D14</text>
+<text x="920" y="396" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D12</text>
+<text x="920" y="412" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">D13</text>
+<text x="920" y="428" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="920" y="444" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">VIN</text>
+<text x="1030" y="220" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D23</text>
+<text x="1030" y="236" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D22</text>
+<text x="1030" y="252" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">TX0</text>
+<text x="1030" y="268" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">RX0</text>
+<text x="1030" y="284" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D21</text>
+<text x="1030" y="300" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D19</text>
+<text x="1030" y="316" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D18</text>
+<text x="1030" y="332" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D5</text>
+<text x="1030" y="348" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">TX2</text>
+<text x="1030" y="364" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">RX2</text>
+<text x="1030" y="380" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D4</text>
+<text x="1030" y="396" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D2</text>
+<text x="1030" y="412" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">D15</text>
+<text x="1030" y="428" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="1030" y="444" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="7.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">3V3</text>
+<circle cx="1038" cy="364" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<circle cx="1038" cy="348" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<circle cx="1038" cy="444" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<circle cx="912" cy="444" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<circle cx="912" cy="428" r="6.5" fill="none" stroke="#ff8f00" stroke-width="2.2"/>
+<path d="M 460 416 L 460 158 Q 460 148 470 148 L 575.4 148" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 460 416 L 460 158 Q 460 148 470 148 L 575.4 148" fill="none" stroke="#8e24aa" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="460" cy="416" r="3.04" fill="#8e24aa" stroke="#ffffff" stroke-width="1"/>
+<circle cx="575.4" cy="148" r="3.04" fill="#8e24aa" stroke="#ffffff" stroke-width="1"/>
+<path d="M 476 416 L 476 180.4 Q 476 170.4 486 170.4 L 575.4 170.4" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 476 416 L 476 180.4 Q 476 170.4 486 170.4 L 575.4 170.4" fill="none" stroke="#795548" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="476" cy="416" r="3.04" fill="#795548" stroke="#ffffff" stroke-width="1"/>
+<circle cx="575.4" cy="170.4" r="3.04" fill="#795548" stroke="#ffffff" stroke-width="1"/>
+<path d="M 575.4 192.8 L 555.4 192.8 Q 545.4 192.8 545.4 202.8 L 545.4 256.8" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 575.4 192.8 L 555.4 192.8 Q 545.4 192.8 545.4 202.8 L 545.4 256.8" fill="none" stroke="#d32f2f" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="575.4" cy="192.8" r="3.04" fill="#d32f2f" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.4" cy="256.8" r="3.04" fill="#d32f2f" stroke="#ffffff" stroke-width="1"/>
+<line x1="545.4" y1="256.8" x2="545.4" y2="267.6" stroke="#d32f2f" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="536.4" y1="267.6" x2="554.4" y2="267.6" stroke="#d32f2f" stroke-width="2.34" stroke-linecap="round"/>
+<text x="545.4" y="276.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.9" fill="#d32f2f" text-anchor="middle" font-weight="700" dominant-baseline="central">+5V</text>
+<path d="M 575.4 215.2 L 568.4 215.2 Q 561.4 215.2 561.4 222.2 L 561.4 285.2" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 575.4 215.2 L 568.4 215.2 Q 561.4 215.2 561.4 222.2 L 561.4 285.2" fill="none" stroke="#212121" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="575.4" cy="215.2" r="3.04" fill="#212121" stroke="#ffffff" stroke-width="1"/>
+<circle cx="561.4" cy="285.2" r="3.04" fill="#212121" stroke="#ffffff" stroke-width="1"/>
+<line x1="561.4" y1="285.2" x2="561.4" y2="294.2" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="548.8" y1="294.2" x2="574" y2="294.2" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="553.3" y1="297.8" x2="569.5" y2="297.8" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="557.8" y1="301.4" x2="565" y2="301.4" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M 698.6 148 L 750 148 Q 760 148 760 138 L 760 106 Q 760 96 770 96 L 1130 96 Q 1140 96 1140 106 L 1140 354 Q 1140 364 1130 364 L 1038 364" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 698.6 148 L 750 148 Q 760 148 760 138 L 760 106 Q 760 96 770 96 L 1130 96 Q 1140 96 1140 106 L 1140 354 Q 1140 364 1130 364 L 1038 364" fill="none" stroke="#8e24aa" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="698.6" cy="148" r="3.04" fill="#8e24aa" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1038" cy="364" r="3.04" fill="#8e24aa" stroke="#ffffff" stroke-width="1"/>
+<path d="M 698.6 170.4 L 766 170.4 Q 776 170.4 776 160.4 L 776 120 Q 776 110 786 110 L 1114 110 Q 1124 110 1124 120 L 1124 338 Q 1124 348 1114 348 L 1038 348" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 698.6 170.4 L 766 170.4 Q 776 170.4 776 160.4 L 776 120 Q 776 110 786 110 L 1114 110 Q 1124 110 1124 120 L 1124 338 Q 1124 348 1114 348 L 1038 348" fill="none" stroke="#795548" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="698.6" cy="170.4" r="3.04" fill="#795548" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1038" cy="348" r="3.04" fill="#795548" stroke="#ffffff" stroke-width="1"/>
+<path d="M 698.6 192.8 L 782 192.8 Q 792 192.8 792 182.8 L 792 134 Q 792 124 802 124 L 1098 124 Q 1108 124 1108 134 L 1108 434 Q 1108 444 1098 444 L 1038 444" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 698.6 192.8 L 782 192.8 Q 792 192.8 792 182.8 L 792 134 Q 792 124 802 124 L 1098 124 Q 1108 124 1108 134 L 1108 434 Q 1108 444 1098 444 L 1038 444" fill="none" stroke="#f57c00" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="698.6" cy="192.8" r="3.04" fill="#f57c00" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1038" cy="444" r="3.04" fill="#f57c00" stroke="#ffffff" stroke-width="1"/>
+<path d="M 698.6 215.2 L 714.6 215.2 Q 724.6 215.2 724.6 225.2 L 724.6 285.2" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 698.6 215.2 L 714.6 215.2 Q 724.6 215.2 724.6 225.2 L 724.6 285.2" fill="none" stroke="#212121" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="698.6" cy="215.2" r="3.04" fill="#212121" stroke="#ffffff" stroke-width="1"/>
+<circle cx="724.6" cy="285.2" r="3.04" fill="#212121" stroke="#ffffff" stroke-width="1"/>
+<line x1="724.6" y1="285.2" x2="724.6" y2="294.2" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="712" y1="294.2" x2="737.2" y2="294.2" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="716.5" y1="297.8" x2="732.7" y2="297.8" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="721" y1="301.4" x2="728.2" y2="301.4" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M 912 428 L 830 428 Q 820 428 820 438 L 820 520" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 912 428 L 830 428 Q 820 428 820 438 L 820 520" fill="none" stroke="#212121" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="912" cy="428" r="3.04" fill="#212121" stroke="#ffffff" stroke-width="1"/>
+<circle cx="820" cy="520" r="3.04" fill="#212121" stroke="#ffffff" stroke-width="1"/>
+<line x1="820" y1="520" x2="820" y2="529" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="807.4" y1="529" x2="832.6" y2="529" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="811.9" y1="532.6" x2="828.1" y2="532.6" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="816.4" y1="536.2" x2="823.6" y2="536.2" stroke="#212121" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M 912 444 L 880 444 Q 870 444 870 454 L 870 520" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 912 444 L 880 444 Q 870 444 870 454 L 870 520" fill="none" stroke="#d32f2f" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="912" cy="444" r="3.04" fill="#d32f2f" stroke="#ffffff" stroke-width="1"/>
+<circle cx="870" cy="520" r="3.04" fill="#d32f2f" stroke="#ffffff" stroke-width="1"/>
+<line x1="870" y1="520" x2="870" y2="530.8" stroke="#d32f2f" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="861" y1="530.8" x2="879" y2="530.8" stroke="#d32f2f" stroke-width="2.34" stroke-linecap="round"/>
+<text x="870" y="539.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.9" fill="#d32f2f" text-anchor="middle" font-weight="700" dominant-baseline="central">+5V</text>
+<circle cx="820" cy="482" r="3.5" fill="#333"/>
+<circle cx="870" cy="482" r="3.5" fill="#333"/>
+<line x1="870" y1="482" x2="848.6" y2="482" stroke="#333" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="848.6" y1="471.2" x2="848.6" y2="492.8" stroke="#333" stroke-width="2.34" stroke-linecap="round"/>
+<path d="M 838.7 471.2 Q 844.1 482.0 838.7 492.8" fill="none" stroke="#333" stroke-width="2.34" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="855.8" y="467.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.9" fill="#222" text-anchor="middle" font-weight="700" dominant-baseline="central">+</text>
+<line x1="842.3" y1="482" x2="820" y2="482" stroke="#333" stroke-width="1.8" stroke-linecap="round"/>
+<text x="812" y="482" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#222" text-anchor="end" font-weight="600" dominant-baseline="central">470 uF</text>
+<text x="812" y="498" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#555" text-anchor="end" font-weight="normal" dominant-baseline="central">+ to VIN</text>
+<text x="1000" y="520" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" dominant-baseline="central">USB: programming / debug log only</text>
+<text x="560" y="610" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" fill="#222" text-anchor="start" font-weight="700" dominant-baseline="central">Connections</text>
+<rect x="554" y="626" width="420" height="24" fill="#ffffff" stroke="#e1e6ec" stroke-width="0.8"/>
+<line x1="562" y1="638" x2="590" y2="638" stroke="#8e24aa" stroke-width="5" stroke-linecap="round"/>
+<text x="600" y="638" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">Uno D1 (TX)</text>
+<text x="793.2" y="638" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">→ HV1 | LV1 -&gt; ESP32 GPIO16 (RX2)</text>
+<rect x="554" y="651" width="420" height="24" fill="#f7f9fb" stroke="#e1e6ec" stroke-width="0.8"/>
+<line x1="562" y1="663" x2="590" y2="663" stroke="#795548" stroke-width="5" stroke-linecap="round"/>
+<text x="600" y="663" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">Uno D0 (RX)</text>
+<text x="793.2" y="663" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">→ HV2 | LV2 &lt;- ESP32 GPIO17 (TX2)</text>
+<rect x="554" y="676" width="420" height="24" fill="#ffffff" stroke="#e1e6ec" stroke-width="0.8"/>
+<line x1="562" y1="688" x2="590" y2="688" stroke="#d32f2f" stroke-width="5" stroke-linecap="round"/>
+<text x="600" y="688" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">Shifter HV, ESP32 VIN</text>
+<text x="793.2" y="688" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">→ +5V rail</text>
+<rect x="554" y="701" width="420" height="24" fill="#f7f9fb" stroke="#e1e6ec" stroke-width="0.8"/>
+<line x1="562" y1="713" x2="590" y2="713" stroke="#f57c00" stroke-width="5" stroke-linecap="round"/>
+<text x="600" y="713" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">Shifter LV</text>
+<text x="793.2" y="713" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">→ ESP32 3V3</text>
+<rect x="554" y="726" width="420" height="24" fill="#ffffff" stroke="#e1e6ec" stroke-width="0.8"/>
+<line x1="562" y1="738" x2="590" y2="738" stroke="#212121" stroke-width="5" stroke-linecap="round"/>
+<text x="600" y="738" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">Shifter GND x2, ESP32 GND</text>
+<text x="793.2" y="738" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="normal" dominant-baseline="central">→ GND rail</text>
+<rect x="60" y="760" width="1060" height="45.6" rx="6" fill="#fdecea" stroke="#e57373" stroke-width="1"/>
+<text x="70" y="775" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">UNPLUG THE D0 WIRE WHILE UPLOADING TO THE UNO. Don&#x27;t power the ESP32 from USB and VIN together</text>
+<text x="70" y="791.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">unless your board has a diode between them. Mount the ESP32 at the far end, away from the AD8232.</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+
+<rect x="0" y="0" width="640" height="400" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">3. 3-lead ECG cable (3.5 mm jack to snap clips)</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">Connects the electrodes to the AD8232</text>
+<rect x="40" y="201" width="42" height="18" rx="3" fill="#c0c0c0" stroke="#777" stroke-width="1"/>
+<rect x="40" y="202" width="4" height="16" fill="#333"/>
+<rect x="52" y="202" width="4" height="16" fill="#333"/>
+<rect x="64" y="202" width="4" height="16" fill="#333"/>
+<polygon points="40,201 24,206 24,214 40,219" fill="#c0c0c0" stroke="#777" stroke-width="1" stroke-linejoin="round"/>
+<rect x="82" y="197" width="56" height="26" rx="6" fill="#2b2b2b"/>
+<path d="M 138 210 C 200 210, 220 210, 260 210" fill="none" stroke="#555" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 260 210 C 320 210, 340 110, 470 110" fill="none" stroke="#555" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="470" y="94" width="44" height="32" rx="14" fill="#e53935" stroke="#00000055" stroke-width="1"/>
+<circle cx="530" cy="110" r="14" fill="#d0d0d0" stroke="#888" stroke-width="2"/>
+<circle cx="530" cy="110" r="6" fill="#888"/>
+<text x="492" y="110" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="700" dominant-baseline="central">RA</text>
+<path d="M 260 210 C 320 210, 340 210, 470 210" fill="none" stroke="#555" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="470" y="194" width="44" height="32" rx="14" fill="#fdd835" stroke="#00000055" stroke-width="1"/>
+<circle cx="530" cy="210" r="14" fill="#d0d0d0" stroke="#888" stroke-width="2"/>
+<circle cx="530" cy="210" r="6" fill="#888"/>
+<text x="492" y="210" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="700" dominant-baseline="central">LA</text>
+<path d="M 260 210 C 320 210, 340 310, 470 310" fill="none" stroke="#555" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="470" y="294" width="44" height="32" rx="14" fill="#43a047" stroke="#00000055" stroke-width="1"/>
+<circle cx="530" cy="310" r="14" fill="#d0d0d0" stroke="#888" stroke-width="2"/>
+<circle cx="530" cy="310" r="6" fill="#888"/>
+<text x="492" y="310" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="700" dominant-baseline="central">RL</text>
+<text x="60" y="240" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="600" dominant-baseline="central">3.5 mm plug</text>
+<text x="60" y="256" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" dominant-baseline="central">-&gt; AD8232 jack</text>
+<rect x="150" y="340" width="429.92" height="45.6" rx="6" fill="#fff8e1" stroke="#f0c36d" stroke-width="1"/>
+<text x="160" y="355" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Use the letters printed on the clips (RA, LA, RL or R, L, F).</text>
+<text x="160" y="371.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Cable colours differ between sellers, so don&#x27;t rely on them.</text>
+</svg>

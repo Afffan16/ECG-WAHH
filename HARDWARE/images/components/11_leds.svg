@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+
+<rect x="0" y="0" width="640" height="420" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">11. 5 mm LEDs: 1 green, 1 red</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">Green = normal result, red = abnormal result</text>
+<line x1="147.6" y1="203.2" x2="147.6" y2="296" stroke="#9e9e9e" stroke-width="3.84" stroke-linecap="round"/>
+<line x1="166.8" y1="203.2" x2="166.8" y2="273.6" stroke="#9e9e9e" stroke-width="3.84" stroke-linecap="round"/>
+<path d="M 134.8 200.0 L 134.8 147.2 A 22.400000000000002 22.400000000000002 0 0 1 179.6 147.2 L 179.6 200.0 Z" fill="#43a047" stroke="#00000055" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>
+<rect x="130" y="193.6" width="54.4" height="11.2" fill="#43a047" stroke="#00000055" stroke-width="1.6"/>
+<rect x="178" y="193.6" width="6.4" height="11.2" fill="#ffffff" opacity="0.55"/>
+<ellipse cx="147.6" cy="152" rx="6.4" ry="14.4" fill="#a5d6a7" opacity="0.6"/>
+<text x="157.2" y="104" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" fill="#222" text-anchor="middle" font-weight="600" dominant-baseline="central">green</text>
+<line x1="267.6" y1="203.2" x2="267.6" y2="296" stroke="#9e9e9e" stroke-width="3.84" stroke-linecap="round"/>
+<line x1="286.8" y1="203.2" x2="286.8" y2="273.6" stroke="#9e9e9e" stroke-width="3.84" stroke-linecap="round"/>
+<path d="M 254.8 200.0 L 254.8 147.2 A 22.400000000000002 22.400000000000002 0 0 1 299.6 147.2 L 299.6 200.0 Z" fill="#e53935" stroke="#00000055" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>
+<rect x="250" y="193.6" width="54.4" height="11.2" fill="#e53935" stroke="#00000055" stroke-width="1.6"/>
+<rect x="298" y="193.6" width="6.4" height="11.2" fill="#ffffff" opacity="0.55"/>
+<ellipse cx="267.6" cy="152" rx="6.4" ry="14.4" fill="#ff8a80" opacity="0.6"/>
+<text x="277.2" y="104" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" fill="#222" text-anchor="middle" font-weight="600" dominant-baseline="central">red</text>
+<text x="150" y="330" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="600" dominant-baseline="central">long leg = anode (+)</text>
+<text x="290" y="312" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="600" dominant-baseline="central">short leg, flat rim side</text>
+<text x="290" y="328" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="600" dominant-baseline="central">= cathode (-)</text>
+<line x1="420" y1="200" x2="476" y2="200" stroke="#333" stroke-width="2.8" stroke-linecap="round"/>
+<polygon points="476,186 476,214 501.2,200" fill="#43a047" stroke="#333" stroke-width="2.24" stroke-linejoin="round"/>
+<line x1="501.2" y1="186" x2="501.2" y2="214" stroke="#333" stroke-width="3.08" stroke-linecap="round"/>
+<line x1="501.2" y1="200" x2="560" y2="200" stroke="#333" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="490" y1="183.2" x2="498.4" y2="172" stroke="#43a047" stroke-width="2.24" stroke-linecap="round"/>
+<polygon points="498.4,172 492.8,174.1 497,178.3" fill="#43a047" stroke-linejoin="round"/>
+<line x1="499.8" y1="183.2" x2="508.2" y2="172" stroke="#43a047" stroke-width="2.24" stroke-linecap="round"/>
+<polygon points="508.2,172 502.6,174.1 506.8,178.3" fill="#43a047" stroke-linejoin="round"/>
+<text x="490" y="230.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.7" fill="#333" text-anchor="middle" font-weight="600" dominant-baseline="central">anode -&gt; cathode</text>
+<rect x="380" y="280" width="208.16" height="62.4" rx="6" fill="#fff8e1" stroke="#f0c36d" stroke-width="1"/>
+<text x="390" y="295" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">D4 -&gt; 220 ohm -&gt; green anode</text>
+<text x="390" y="311.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">D5 -&gt; 220 ohm -&gt; red anode</text>
+<text x="390" y="328.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">cathodes -&gt; GND</text>
+</svg>

@@ -1,0 +1,4 @@
+# Extra packages for training the CNN (install on top of ../server/requirements.txt).
+# On Windows, the PyPI build of torch is CPU-only, which is all this project needs.
+torch>=2.2
+matplotlib>=3.8

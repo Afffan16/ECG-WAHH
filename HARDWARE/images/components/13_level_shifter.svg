@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430" viewBox="0 0 640 430">
+
+<rect x="0" y="0" width="640" height="430" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">13. 4-channel logic level shifter (BSS138)</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">Uno 5 V &lt;-&gt; ESP32 3.3 V on the UART lines</text>
+<rect x="250" y="100" width="209" height="228" rx="9.5" fill="#c62828" stroke="#7f1414" stroke-width="2.85"/>
+<rect x="260.07" y="127.17" width="21.66" height="173.66" rx="1.5" fill="#1b1b1b"/>
+<rect x="265.2" y="132.3" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="268.62" y="135.72" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="265.2" y="162.7" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="268.62" y="166.12" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="265.2" y="193.1" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="268.62" y="196.52" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="265.2" y="223.5" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="268.62" y="226.92" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="265.2" y="253.9" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="268.62" y="257.32" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="265.2" y="284.3" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="268.62" y="287.72" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="427.27" y="127.17" width="21.66" height="173.66" rx="1.5" fill="#1b1b1b"/>
+<rect x="432.4" y="132.3" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="435.82" y="135.72" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="432.4" y="162.7" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="435.82" y="166.12" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="432.4" y="193.1" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="435.82" y="196.52" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="432.4" y="223.5" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="435.82" y="226.92" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="432.4" y="253.9" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="435.82" y="257.32" width="4.56" height="4.56" fill="#7a5c12"/>
+<rect x="432.4" y="284.3" width="11.4" height="11.4" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="435.82" y="287.72" width="4.56" height="4.56" fill="#7a5c12"/>
+<text x="288" y="138" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV1</text>
+<text x="421" y="138" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV1</text>
+<text x="288" y="168.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV2</text>
+<text x="421" y="168.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV2</text>
+<text x="288" y="198.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV</text>
+<text x="421" y="198.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV</text>
+<text x="288" y="229.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="421" y="229.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="288" y="259.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV3</text>
+<text x="421" y="259.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV3</text>
+<text x="288" y="290" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="start" font-weight="normal" dominant-baseline="central">HV4</text>
+<text x="421" y="290" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="end" font-weight="normal" dominant-baseline="central">LV4</text>
+<rect x="341.2" y="141.8" width="26.6" height="19" rx="1.9" fill="#1b1b1b"/>
+<rect x="345" y="164.6" width="19" height="7.6" fill="#d9c7a0"/>
+<rect x="341.2" y="183.6" width="26.6" height="19" rx="1.9" fill="#1b1b1b"/>
+<rect x="345" y="206.4" width="19" height="7.6" fill="#d9c7a0"/>
+<rect x="341.2" y="225.4" width="26.6" height="19" rx="1.9" fill="#1b1b1b"/>
+<rect x="345" y="248.2" width="19" height="7.6" fill="#d9c7a0"/>
+<rect x="341.2" y="267.2" width="26.6" height="19" rx="1.9" fill="#1b1b1b"/>
+<rect x="345" y="290" width="19" height="7.6" fill="#d9c7a0"/>
+<text x="354.5" y="310.9" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.3" fill="#ffffff" text-anchor="middle" font-weight="600" dominant-baseline="central">BSS138</text>
+<text x="232" y="120" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#d32f2f" text-anchor="end" font-weight="700" dominant-baseline="central">HV side (5 V)</text>
+<text x="460" y="120" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#f57c00" text-anchor="start" font-weight="700" dominant-baseline="central">LV side (3.3 V)</text>
+<rect x="24" y="345" width="476.96" height="62.4" rx="6" fill="#fff8e1" stroke="#f0c36d" stroke-width="1"/>
+<text x="34" y="360" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">HV -&gt; Uno 5V, LV -&gt; ESP32 3V3, both GND -&gt; common ground</text>
+<text x="34" y="376.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">HV1 &lt;- Uno D1 (TX), LV1 -&gt; ESP32 GPIO16 (RX2)</text>
+<text x="34" y="393.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">HV2 -&gt; Uno D0 (RX), LV2 &lt;- ESP32 GPIO17 (TX2). Channels 3, 4 unused.</text>
+</svg>

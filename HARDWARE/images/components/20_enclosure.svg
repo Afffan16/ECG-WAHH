@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="440" viewBox="0 0 740 440">
+
+<rect x="0" y="0" width="740" height="440" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">20. Plastic enclosure (front panel layout)</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">Optional. Plastic, not metal. Suggested cut-outs</text>
+<rect x="60" y="90" width="420" height="290" rx="18" fill="#eceff1" stroke="#90a4ae" stroke-width="2.5"/>
+<rect x="90" y="120" width="170" height="92" rx="4" fill="#0b0b0b" stroke="#455a64" stroke-width="2"/>
+<text x="175" y="166" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#7fd8ff" text-anchor="middle" font-weight="normal" dominant-baseline="central">OLED window</text>
+<circle cx="380" cy="170" r="44" fill="#cfd8dc" stroke="#607d8b" stroke-width="2"/>
+<circle cx="380" cy="170" r="24" fill="#263238"/>
+<text x="380" y="230" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="normal" dominant-baseline="central">joystick</text>
+<circle cx="140" cy="290" r="28" fill="#b0bec5" stroke="#607d8b" stroke-width="2"/>
+<circle cx="140" cy="290" r="16" fill="#c62828"/>
+<text x="140" y="335" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="normal" dominant-baseline="central">REC button</text>
+<circle cx="240" cy="290" r="9" fill="#43a047" stroke="#333" stroke-width="1"/>
+<text x="240" y="316" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" dominant-baseline="central">normal</text>
+<circle cx="300" cy="290" r="9" fill="#e53935" stroke="#333" stroke-width="1"/>
+<text x="300" y="316" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" dominant-baseline="central">abnormal</text>
+<rect x="380" y="276" width="50" height="28" rx="4" fill="#263238"/>
+<text x="405" y="320" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="normal" dominant-baseline="central">power</text>
+<rect x="478" y="210" width="10" height="30" fill="#90a4ae"/>
+<rect x="502" y="130" width="168.12" height="156.9" rx="6" fill="#fff8e1" stroke="#f0c36d" stroke-width="1"/>
+<text x="512" y="144.62" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Side cut-outs:</text>
+<text x="512" y="160.72" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">- 3.5 mm electrode jack</text>
+<text x="512" y="176.82" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">- Uno USB (programming)</text>
+<text x="512" y="192.93" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">- ESP32 USB (debug)</text>
+<text x="512" y="209.02" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central"></text>
+<text x="512" y="225.12" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Add strain relief to</text>
+<text x="512" y="241.22" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">wires and the cable.</text>
+<text x="512" y="257.32" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Keep the ESP32 antenna</text>
+<text x="512" y="273.42" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">away from the AD8232.</text>
+</svg>

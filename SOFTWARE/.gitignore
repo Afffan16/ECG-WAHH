@@ -1,0 +1,18 @@
+# Secrets: Wi-Fi password and API key (commit secrets.example.h instead)
+firmware/esp32_bridge/secrets.h
+
+# Health data: recordings are stored here. Never commit or upload it.
+server/ecg.db
+*.db
+
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloaded MIT-BIH records and the built training sets (rebuild with ml/build_dataset.py)
+ml/data/
+
+# Proteus waveform files (regenerate with server/make_proteus_ecg.py)
+ecg_proteus*.txt

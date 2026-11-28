@@ -1,0 +1,10 @@
+# Server runtime (Flask API, classifier with NumPy CNN inference, Streamlit viewer)
+flask>=3.0
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+streamlit>=1.37
+# PhysioNet access: send_test_record.py, evaluate_physionet.py and the ml/ scripts
+wfdb>=4.1
+# Automated tests in server/tests
+pytest>=8.0

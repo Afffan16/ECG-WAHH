@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+
+<rect x="0" y="0" width="640" height="420" fill="#ffffff"/>
+<text x="20" y="26" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="start" font-weight="600" dominant-baseline="central">6. 0.96&quot; OLED 128 x 64, SSD1306, I2C (4-pin)</text>
+<text x="20" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal" dominant-baseline="central">Live waveform, BPM, status and result</text>
+<rect x="380" y="100" width="204" height="210" rx="9" fill="#1556b8" stroke="#0d3a7a" stroke-width="2.25"/>
+<circle cx="393.5" cy="113.5" r="6.75" fill="#ffffff" stroke="#8fb3e6" stroke-width="2.25"/>
+<circle cx="570.5" cy="113.5" r="6.75" fill="#ffffff" stroke="#8fb3e6" stroke-width="2.25"/>
+<circle cx="393.5" cy="296.5" r="6.75" fill="#ffffff" stroke="#8fb3e6" stroke-width="2.25"/>
+<circle cx="570.5" cy="296.5" r="6.75" fill="#ffffff" stroke="#8fb3e6" stroke-width="2.25"/>
+<rect x="437.45" y="109.45" width="89.1" height="17.1" rx="1.5" fill="#1b1b1b"/>
+<rect x="441.5" y="113.5" width="9" height="9" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="444.2" y="116.2" width="3.6" height="3.6" fill="#7a5c12"/>
+<rect x="465.5" y="113.5" width="9" height="9" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="468.2" y="116.2" width="3.6" height="3.6" fill="#7a5c12"/>
+<rect x="489.5" y="113.5" width="9" height="9" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="492.2" y="116.2" width="3.6" height="3.6" fill="#7a5c12"/>
+<rect x="513.5" y="113.5" width="9" height="9" fill="#d4af37" stroke="#8a6d1f" stroke-width="0.6"/>
+<rect x="516.2" y="116.2" width="3.6" height="3.6" fill="#7a5c12"/>
+<text x="446" y="136" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">GND</text>
+<text x="470" y="136" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">VCC</text>
+<text x="494" y="136" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">SCL</text>
+<text x="518" y="136" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="normal" dominant-baseline="central">SDA</text>
+<rect x="389" y="145" width="186" height="132" rx="4.5" fill="#0b0b0b" stroke="#3a3a3a" stroke-width="1.5"/>
+<rect x="449" y="277" width="66" height="21" rx="3" fill="#c49a46"/>
+<text x="399.5" y="164.5" font-family="Consolas, monospace" font-size="9.45" fill="#7fd8ff" text-anchor="start" font-weight="normal" dominant-baseline="central">READY W:OK LEAD OK</text>
+<polyline points="398,211 401,211 404,211 407,211 410,211 413,211 416,217.6 419,178 422,222.55 425,211 428,211 431,211 434,203.74 437,203.74 440,211 443,211 446,211 449,211 452,211 455,211 458,211 461,211 464,211 467,211 470,217.6 473,178 476,222.55 479,211 482,211 485,211 488,203.74 491,203.74 494,211 497,211 500,211 503,211 506,211 509,211 512,211 515,211 518,211 521,211 524,217.6 527,178 530,222.55 533,211 536,211 539,211 542,203.74 545,203.74 548,211 551,211 554,211 557,211 560,211 563,211" fill="none" stroke="#7fd8ff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="24" y="110" width="241.76" height="79.2" rx="6" fill="#fff8e1" stroke="#f0c36d" stroke-width="1"/>
+<text x="34" y="125" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">I2C address 0x3C (sometimes 0x3D)</text>
+<text x="34" y="141.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">VCC 5V, GND, SCL -&gt; A5, SDA -&gt; A4</text>
+<text x="34" y="158.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">Check the order printed on YOUR</text>
+<text x="34" y="175.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#4a3b00" text-anchor="start" font-weight="normal" dominant-baseline="central">module: some swap VCC and GND</text>
+<text x="320" y="340" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#555" text-anchor="middle" font-weight="normal" dominant-baseline="central">Buy the 4-pin I2C version, not the 7-pin SPI one</text>
+</svg>

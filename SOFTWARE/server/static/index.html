@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>WAHHECG viewer</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/theme.js"></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="WAHHECG home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9"></rect>
+        <path d="M4 17h6l2.5-6 4 12 3-9 1.8 3H28"></path>
+      </svg>
+      <span class="brand-text">WAHHECG <span class="brand-sub">viewer</span></span>
+    </a>
+    <div class="topbar-right">
+      <span id="status" class="status" data-state="unknown" title="Server status">
+        <span class="status-dot" aria-hidden="true"></span><span id="status-text">Checking server…</span>
+      </span>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch light or dark theme" title="Theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="search-card" aria-labelledby="search-title">
+      <h1 id="search-title">Open a recording</h1>
+      <p class="muted">Enter the 4-digit sample ID from the device's result screen.</p>
+      <form id="lookup" class="lookup" autocomplete="off" novalidate>
+        <label class="sr-only" for="rid">Sample ID</label>
+        <input id="rid" name="id" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"
+               placeholder="4821" aria-describedby="message" autofocus>
+        <button id="go" class="btn btn-primary" type="submit">
+          <span class="btn-label">Open</span><span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <div id="recent" class="recent" hidden>
+        <span class="muted small">Recent on this device:</span>
+        <div id="recent-list" class="chips"></div>
+      </div>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="welcome" class="welcome">
+      <div class="tile"><span class="tile-n">1</span><div><strong>Record</strong><p class="muted">Press the record button and sit still for 3 seconds.</p></div></div>
+      <div class="tile"><span class="tile-n">2</span><div><strong>Note the ID</strong><p class="muted">The OLED shows a sample ID with the result.</p></div></div>
+      <div class="tile"><span class="tile-n">3</span><div><strong>Open it here</strong><p class="muted">See the waveform, every R peak and the CNN's class for each beat.</p></div></div>
+    </section>
+
+    <section id="record" class="record" hidden aria-live="polite">
+      <article id="verdict" class="card verdict" data-tone="ok">
+        <div class="verdict-icon" aria-hidden="true"></div>
+        <div class="verdict-body">
+          <p class="eyebrow">Sample <span id="v-id"></span></p>
+          <h2 id="v-title"></h2>
+          <p id="v-text" class="verdict-text"></p>
+          <p id="v-reason" class="verdict-reason" hidden></p>
+        </div>
+        <div class="verdict-bpm">
+          <span id="v-bpm" class="bpm-num">–</span><span class="bpm-unit">BPM</span>
+        </div>
+      </article>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-k">Device estimate</span><span id="s-dev" class="stat-v">–</span></div>
+        <div class="stat"><span class="stat-k">Beats found</span><span id="s-beats" class="stat-v">–</span></div>
+        <div class="stat"><span class="stat-k">R-R variation</span><span id="s-irr" class="stat-v">–</span></div>
+        <div class="stat"><span class="stat-k">Ectopic beats (CNN)</span><span id="s-ect" class="stat-v">–</span></div>
+        <div class="stat"><span class="stat-k">Recorded</span><span id="s-time" class="stat-v small-v">–</span></div>
+        <div class="stat"><span class="stat-k">Device</span><span id="s-device" class="stat-v small-v">–</span></div>
+      </div>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <h3>Waveform</h3>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="Signal">
+              <button type="button" class="seg-btn" data-mode="filtered" aria-pressed="true">Filtered</button>
+              <button type="button" class="seg-btn" data-mode="raw" aria-pressed="false">Raw</button>
+            </div>
+            <div class="seg" role="group" aria-label="Zoom">
+              <button type="button" class="seg-btn" data-span="all">All</button>
+              <button type="button" class="seg-btn" data-span="2">2 s</button>
+              <button type="button" class="seg-btn" data-span="1">1 s</button>
+              <button type="button" class="seg-btn" data-span="0.5">0.5 s</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="ecg" class="ecg" tabindex="0"
+                  aria-label="ECG waveform. Drag or use the arrow keys to scroll; pinch, Ctrl and the scroll wheel, or the plus and minus keys to zoom."></canvas>
+          <div id="tip" class="tip" hidden></div>
+          <span id="span-label" class="span-label"></span>
+        </div>
+        <canvas id="overview" class="overview" aria-hidden="true"></canvas>
+        <div class="chart-foot">
+          <div class="legend">
+            <span class="lg"><i class="dot c-n"></i>N normal</span>
+            <span class="lg"><i class="dot c-s"></i>S supraventricular</span>
+            <span class="lg"><i class="dot c-v"></i>V ventricular</span>
+            <span class="lg"><i class="dot c-f"></i>F fusion</span>
+          </div>
+          <span class="muted small hint">Drag to scroll · Ctrl + wheel or pinch to zoom · grid 0.2 s × 0.5 mV</span>
+        </div>
+      </article>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h3>Beats</h3><span id="cnn-model" class="muted small"></span></div>
+          <div class="table-wrap">
+            <table class="beats">
+              <thead><tr><th>#</th><th>Time</th><th>CNN class</th><th>Confidence</th><th>P(ectopic)</th></tr></thead>
+              <tbody id="beats-body"></tbody>
+            </table>
+          </div>
+          <p id="beats-empty" class="muted small" hidden></p>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h3>R-R intervals</h3><span id="rr-mean" class="muted small"></span></div>
+          <div id="rr" class="rr" aria-label="R-R intervals"></div>
+          <p id="rr-empty" class="muted small" hidden>Fewer than 2 beats, so there are no intervals.</p>
+          <p class="muted small rr-note">A spread above 20 % of the mean between the longest and shortest interval is reported as irregular.</p>
+        </article>
+      </div>
+
+      <div class="actions">
+        <button id="copy" type="button" class="btn">Copy link</button>
+        <button id="share" type="button" class="btn" hidden>Share</button>
+        <button id="csv" type="button" class="btn">Download CSV</button>
+        <button id="json" type="button" class="btn">Download JSON</button>
+        <button id="print" type="button" class="btn">Print / PDF</button>
+      </div>
+
+      <details class="card raw">
+        <summary>All details from the classifier</summary>
+        <pre id="raw-json"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><strong>Not a medical device.</strong> Student project, Embedded Systems Design Lab, Bahria University Karachi. A 3-second single-lead recording can't be used to diagnose or treat anyone.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

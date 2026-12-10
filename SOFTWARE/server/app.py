@@ -1,4 +1,5 @@
 """Flask API: receives recordings from the ESP32, classifies them and stores them.
+It also serves the web viewer (static/) at / on the same port.
 
 Run (from this folder, see README):
     $env:ECG_API_KEY = "<key>"
@@ -13,10 +14,13 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 from flask import Flask, jsonify, request
 
 import cnn_model
-from classifier import classify
+import ecg_signal as sig
+from classifier import classify, signal_quality
+from device_format import BASELINE, COUNTS_PER_MV
 
 API_KEY = os.environ.get("ECG_API_KEY", "")
 if not API_KEY:
@@ -79,3 +83,48 @@ def create_record():
     log.info("record %d from %s: %s, %s BPM (device %s BPM)", row[0], row[2], result["label"],
              result["bpm"], data.get("bpm_device"))
     return jsonify(id=row[0], **result), 201
+
+
+# ---- Web viewer -------------------------------------------------------------------------
+# Same access rule as the old Streamlit viewer: anyone who knows a sample ID can open it.
+
+@app.get("/")
+def index():
+    return app.send_static_file("index.html")
+
+
+@app.get("/api/records/<int:rid>")
+def get_record(rid):
+    """One stored recording, with the R peaks and the filtered trace for the viewer's chart."""
+    if not 1000 <= rid <= 9999:
+        return jsonify(error="not found"), 404
+    with sqlite3.connect(DB_PATH) as con:
+        row = con.execute("SELECT created_at, device_id, fs, samples, bpm_device, irr_device, "
+                          "label, code, bpm, details FROM records WHERE id = ?", (rid,)).fetchone()
+    if row is None:
+        return jsonify(error="not found"), 404
+    created, device, fs, samples, bpm_device, irr_device, label, code, bpm, details = row
+    x = json.loads(samples)
+    peaks, filtered = [], None
+    if signal_quality(x)[0]:  # same preprocessing the classifier used, so the peaks match its beats
+        prep = sig.prepare(np.asarray(x, dtype=float), fs)
+        peaks = [int(p) for p in prep.peaks]
+        filtered = [round(float(v) / COUNTS_PER_MV, 4) for v in prep.y]
+    return jsonify(id=rid, created_at=created, device_id=device, fs=fs, samples=x,
+                   mv_per_count=1 / COUNTS_PER_MV, baseline=BASELINE,
+                   bpm_device=bpm_device, irr_device=irr_device, label=label, code=code,
+                   abnormal=code == 1, bpm=bpm, details=json.loads(details),
+                   peaks=peaks, filtered_mv=filtered)
+
+
+@app.after_request
+def security_headers(resp):
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    if request.path == "/" or request.path.startswith("/static/"):
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+            "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+    if request.path.startswith("/api/records/"):
+        resp.headers["Cache-Control"] = "no-store"  # health data: don't keep it in caches
+    return resp

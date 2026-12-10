@@ -31,7 +31,7 @@ Everything that runs the portable Wi-Fi ECG monitor: the Arduino Uno firmware, t
 5. **HTTP.** The ESP32 posts the samples as one JSON document to the Flask API on the laptop (`POST /api/records`, with an API key).
 6. **Classify.** The server checks signal quality, band-pass filters the signal, finds the R peaks, runs the **1D CNN on every beat**, applies the rhythm rules, stores the record in SQLite under a random 4-digit sample ID and replies `{id, label, code, bpm, ...}`.
 7. **Result on the device.** The ESP32 sends `RES,<id>,<code>,<bpm>,<label>` to the Uno. The OLED shows the ID, BPM and label; the green LED means normal, the red LED and 3 beeps mean abnormal, no LED and "Re-record" mean poor signal. The joystick scrolls and zooms the recording.
-8. **View later.** Anyone with the sample ID opens the Streamlit viewer on the laptop or a phone on the same hotspot and sees the waveform, the result and the CNN's class for each beat.
+8. **View later.** Anyone with the sample ID opens the web viewer at `http://<server>:5000/` on a laptop or phone and sees the waveform on ECG paper, the result, the R-R intervals and the CNN's class for each beat.
 
 Without Wi-Fi or server, step 7 uses the Uno's own result from step 3 and the screen says `OFFLINE` with the reason.
 
@@ -49,12 +49,13 @@ SOFTWARE/
 │  └─ bringup/                    one small sketch per hardware build step
 ├─ server/
 │  ├─ requirements.txt            Python packages for the server, tools and tests
-│  ├─ app.py                      Flask API: POST /api/records, GET /api/health
+│  ├─ app.py                      Flask API and web viewer: POST /api/records, GET /api/records/<id>, GET /api/health, GET /
+│  ├─ static/                     the web viewer (index.html, app.js, app.css, theme.js, favicon.svg), no build step
 │  ├─ classifier.py               decision rules + CNN -> label and code
 │  ├─ ecg_signal.py               signal processing shared by the classifier and the CNN training
 │  ├─ cnn_model.py                the CNN in plain NumPy (no deep-learning library needed)
 │  ├─ models/ecg_cnn.npz          trained CNN weights + metadata (75 KB)
-│  ├─ viewer.py                   Streamlit page: look up a recording by sample ID
+│  ├─ viewer.py                   older Streamlit viewer (optional; the web viewer in static/ replaces it)
 │  ├─ device_format.py            converts ECG in mV to the device format (AD8232 + Uno ADC model)
 │  ├─ physionet.py                reads MIT-BIH records (local copy or PhysioNet)
 │  ├─ synthetic_ecg.py            synthetic ECG signals for tests, the simulator and Proteus
@@ -63,7 +64,7 @@ SOFTWARE/
 │  ├─ send_test_record.py         posts a 3 s MIT-BIH excerpt to the server (plan 8.3)
 │  ├─ evaluate_physionet.py       expected vs. actual labels on MIT-BIH excerpts (plan 8.3)
 │  ├─ make_proteus_ecg.py         ECG waveform file for the Proteus FILE generator (plan A5)
-│  └─ tests/                      pytest suite (60 tests)
+│  └─ tests/                      pytest suite (66 tests)
 └─ ml/
    ├─ requirements.txt            extra packages for training (torch CPU, matplotlib)
    ├─ build_dataset.py            MIT-BIH -> device-format beats, patient-wise DS1/DS2 split
@@ -103,7 +104,8 @@ Each one tests one build step from [HARDWARE/README.md](../HARDWARE/README.md#6-
 | `classifier.py` | The decision order in [section 7](#7-classifier-and-cnn). Thresholds are constants at the top (`BRADY_BPM`, `TACHY_BPM`, `IRREGULAR_RATIO`, `MIN_BEAT_CORR`, ...). `classify(samples, use_cnn=False)` gives the plain rules of plan B4.3. |
 | `ecg_signal.py` | Band-pass filter, orientation, R-peak detection, beat windows and beat features. The training-set builder calls the same functions, so the CNN is trained on exactly what the server feeds it. |
 | `cnn_model.py` | The CNN's forward pass in NumPy and the loader for `models/ecg_cnn.npz`. If the file is missing or invalid, the server logs a warning and uses the rules only. |
-| `viewer.py` | Streamlit page. Opens the database read-only, shows the waveform, the result, the device's own BPM, and a table of the CNN's class and probability for each beat. |
+| `static/` | The web viewer, served by Flask at `/` on port 5000. Plain HTML, CSS and JavaScript with no libraries or CDN, so it also works on a hotspot without internet. Looks up a sample ID (also as a link, `/?id=4821`), shows the result, the stats, the waveform on ECG paper (filtered or raw, in mV, with R peaks coloured by CNN class; drag to scroll, Ctrl + wheel or pinch to zoom, overview strip, keyboard arrows and +/-), the beat table (click a beat to zoom to it), R-R intervals, CSV/JSON download and print. Light and dark theme. |
+| `viewer.py` | Older Streamlit page, kept as an optional fallback. Not needed for the web viewer. |
 | `device_format.py` | The analog chain in software: 250 Hz, AD8232 0.5-40 Hz filter, 56 counts per mV around 84, Uno moving average, clipping at 168 (3.3 V). |
 | `physionet.py` | Reads lead MLII and the annotations of MIT-BIH records (from `ml/data/mitdb` once downloaded, otherwise streamed from PhysioNet), finds rhythm episodes, cuts device-format excerpts. |
 | `synthetic_ecg.py` | P-QRS-T beats as sums of Gaussians; options for rate, R-R list, inversion, baseline wander, noise and premature ventricular beats. |
@@ -189,13 +191,9 @@ $env:ECG_API_KEY = "<the key you generated>"
 
 The log shows `CNN loaded: ecg_cnn (...)`, then one line per record (`record 4821 from ecg-01: NORMAL, 72.0 BPM (device 72 BPM)`). Records go to `server/ecg.db` (set `ECG_DB` to use another file).
 
-Terminal 2, the viewer:
+The same process serves the web viewer: open `http://127.0.0.1:5000/` on the laptop, or `http://<laptop or server IP>:5000/` on a phone. No second terminal is needed.
 
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run viewer.py
-```
-
-Streamlit prints a **Network URL** (port 8501) that a phone on the same hotspot can open.
+`GET /api/records/<id>` returns one stored recording as JSON (samples, R-peak indices, the filtered trace in mV, the classifier details) and needs no API key, the same rule as the old viewer: anyone who knows a sample ID can open it.
 
 ### Network checklist
 
@@ -248,7 +246,7 @@ Other options: `--bpm 120`, `--bpm 42`, `--irregular`, `--invert`, `--noise 0.05
 
 Results: **green LED** = `NORMAL`; **red LED + 3 beeps** = `IRREGULAR`, `BRADYCARDIA`, `TACHYCARDIA` or `ECTOPIC BEATS`; **no LED and "Re-record"** = poor signal. When the server can't be reached the top line shows `OFFLINE`, the label comes from the Uno's own rules (irregularity above 20 %, or BPM outside 50-100; `NO_BEATS` if fewer than 2 beats), and the bottom line gives the reason: `No Wi-Fi`, `Server error/timeout`, `Bad server reply`, `No reply from ESP32`, `Link error (NAK)` or `Server timeout`.
 
-Then open the viewer, enter the sample ID and press **Show record**.
+Then open the web viewer (`http://<server>:5000/`), enter the sample ID and press **Open**.
 
 ## 6. Interfaces
 
@@ -372,7 +370,7 @@ cd WAHHECG\SOFTWARE\server
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-Result on this machine: **60 passed**. The suite covers the plan B4.3 classifier cases (normal 72 BPM upright, inverted, with baseline wander and with clipped R peaks; 120 and 42 BPM; uneven spacing; flat line, 1 s stuck at 3.3 V, random noise), the CNN decision paths, the plan B4.4 API cases (valid upload stored; missing, wrong and non-ASCII keys; out-of-range values, floats, booleans, non-JSON, wrong sample rate; no free IDs), the frame and checksum, the reply lines, Uno BPM within 3 of the server BPM (plan 8.4), and the shipped model end to end.
+Result on this machine: **66 passed**. The suite covers the plan B4.3 classifier cases (normal 72 BPM upright, inverted, with baseline wander and with clipped R peaks; 120 and 42 BPM; uneven spacing; flat line, 1 s stuck at 3.3 V, random noise), the CNN decision paths, the plan B4.4 API cases (valid upload stored; missing, wrong and non-ASCII keys; out-of-range values, floats, booleans, non-JSON, wrong sample rate; no free IDs), the frame and checksum, the reply lines, Uno BPM within 3 of the server BPM (plan 8.4), and the shipped model end to end.
 
 ### MIT-BIH excerpts (plan 8.3)
 
@@ -411,7 +409,7 @@ Each team member records 5 times sitting still while someone counts the wrist pu
 2. Attach electrodes to a team member. Show the live waveform and `LEAD OK`; pull one electrode off to show `LEAD OFF`.
 3. Record. Point out the states as the screen changes: IDLE, RECORDING, UPLOADING, RESULT.
 4. Show the result: ID, BPM, label, green LED. Scroll and zoom with the joystick.
-5. Open the viewer on a phone and enter the ID; show the CNN's class for each beat.
+5. Open the web viewer on a phone and enter the ID; show the R peaks coloured by CNN class, tap the ventricular beat in the table to zoom to it.
 6. Run `send_test_record.py 221 --afib` (atrial fibrillation) and `simulate_device.py --record 233 --start 120` (ventricular beats) to show abnormal results.
 7. Turn off the hotspot and record again to show the OFFLINE fallback.
 

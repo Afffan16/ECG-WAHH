@@ -92,3 +92,36 @@ def test_full_chain_through_the_device_model(client):
     assert res == {"id": stored["id"], "code": stored["code"], "bpm": round(stored["bpm"]),
                    "label": stored["label"]}
     assert abs(res["bpm"] - bpm) <= 3          # plan 8.4: device and server BPM agree within 3
+
+
+# ---- Web viewer ----
+
+def test_get_record_returns_samples_and_peaks(client):
+    samples = synth_counts(bpm=72, noise_mv=0.02)
+    rid = post(client, body(samples=samples)).get_json()["id"]
+    r = client.get(f"/api/records/{rid}")
+    assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
+    d = r.get_json()
+    assert d["id"] == rid and d["samples"] == samples and d["fs"] == 250 and d["bpm_device"] == 72
+    assert len(d["filtered_mv"]) == len(samples)
+    rr = [b - a for a, b in zip(d["peaks"], d["peaks"][1:])]
+    assert [round(v / 250, 3) for v in rr] == d["details"]["rr_s"]  # same peaks as the classifier
+
+
+def test_get_record_poor_signal_has_no_peaks(client):
+    rid = post(client, body(samples=[84] * 750)).get_json()["id"]
+    d = client.get(f"/api/records/{rid}").get_json()
+    assert d["label"] == "POOR_SIGNAL" and d["peaks"] == [] and d["filtered_mv"] is None
+
+
+@pytest.mark.parametrize("rid", [1000, 999, 10000])
+def test_get_missing_record_is_404(client, rid):
+    assert client.get(f"/api/records/{rid}").status_code == 404
+
+
+def test_viewer_page_is_served(client):
+    r = client.get("/")
+    assert r.status_code == 200 and b"WAHHECG viewer" in r.data
+    assert "script-src 'self'" in r.headers["Content-Security-Policy"]
+    for f in ("app.js", "app.css", "theme.js", "favicon.svg"):
+        assert client.get(f"/static/{f}").status_code == 200

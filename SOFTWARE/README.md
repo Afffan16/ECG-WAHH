@@ -10,6 +10,8 @@ Everything that runs the portable Wi-Fi ECG monitor: the Arduino Uno firmware, t
 2. [What each file does](#2-what-each-file-does)
 3. [Firmware: Uno and ESP32](#3-firmware-uno-and-esp32)
 4. [Server: set up and run](#4-server-set-up-and-run)
+   - [Deployed server on AWS EC2](#deployed-server-on-aws-ec2) (where the project runs now)
+   - [Next steps](#next-steps)
 5. [Using the device](#5-using-the-device)
 6. [Interfaces: UART frame, reply lines, HTTP API, labels](#6-interfaces)
 7. [Classifier and CNN](#7-classifier-and-cnn)
@@ -28,7 +30,7 @@ Everything that runs the portable Wi-Fi ECG monitor: the Arduino Uno firmware, t
 2. **Sample.** The Timer1 interrupt reads A0 exactly every 4 ms (250 Hz), averages 5 readings (zero gain at 50 Hz mains hum) and stores 750 8-bit samples (3 s).
 3. **Analyse on the Uno.** The Uno finds the R peaks and computes BPM and R-R irregularity, so it has its own result if the server can't be reached.
 4. **UART frame.** The Uno sends one 759-byte binary frame to the ESP32 at 38400 baud (about 0.2 s). The ESP32 checks the XOR checksum and answers `ACK` (or `NAK`, and the Uno resends, up to 3 times).
-5. **HTTP.** The ESP32 posts the samples as one JSON document to the Flask API on the laptop (`POST /api/records`, with an API key).
+5. **HTTP.** The ESP32 posts the samples as one JSON document to the Flask API (`POST /api/records`, with an API key). The API runs on an AWS EC2 instance with a fixed Elastic IP, so the ESP32 only needs a hotspot with internet access ([deployment](#deployed-server-on-aws-ec2)). For local testing it can also run on a laptop.
 6. **Classify.** The server checks signal quality, band-pass filters the signal, finds the R peaks, runs the **1D CNN on every beat**, applies the rhythm rules, stores the record in SQLite under a random 4-digit sample ID and replies `{id, label, code, bpm, ...}`.
 7. **Result on the device.** The ESP32 sends `RES,<id>,<code>,<bpm>,<label>` to the Uno. The OLED shows the ID, BPM and label; the green LED means normal, the red LED and 3 beeps mean abnormal, no LED and "Re-record" mean poor signal. The joystick scrolls and zooms the recording.
 8. **View later.** Anyone with the sample ID opens the web viewer at `http://<server>:5000/` on a laptop or phone and sees the waveform on ECG paper, the result, the R-R intervals and the CNN's class for each beat.
@@ -195,7 +197,9 @@ The same process serves the web viewer: open `http://127.0.0.1:5000/` on the lap
 
 `GET /api/records/<id>` returns one stored recording as JSON (samples, R-peak indices, the filtered trace in mV, the classifier details) and needs no API key, the same rule as the old viewer: anyone who knows a sample ID can open it.
 
-### Network checklist
+### Network checklist (server on a laptop)
+
+This applies only when the server runs on a laptop for local testing. With the EC2 server, see [Deployed server on AWS EC2](#deployed-server-on-aws-ec2).
 
 1. Turn on a phone hotspot set to **2.4 GHz** (iPhone: **Maximize Compatibility**) and connect the laptop to it. University Wi-Fi usually blocks devices from reaching each other.
 2. Run `ipconfig` and note the laptop's **IPv4 Address** under the Wi-Fi adapter. Put it in `SERVER_URL` in `secrets.h` and re-upload the ESP32 sketch. Hotspot IPs can change: check before every demo.
@@ -233,6 +237,91 @@ Output from this machine:
 ```
 
 Other options: `--bpm 120`, `--bpm 42`, `--irregular`, `--invert`, `--noise 0.05`, `--corrupt` (bad checksum, the ESP32 answers NAK), `--key wrong` (401, the Uno would show OFFLINE).
+
+### Deployed server on AWS EC2
+
+The server runs on an AWS EC2 instance, so no laptop has to stay on. One Flask process serves the API and the web viewer on port 5000. The names below are the ones used during setup; if yours differ, use your own.
+
+| Item | Value |
+|---|---|
+| Instance | `wahhecg-server`, Ubuntu Server 24.04 LTS, `t3.micro` (1 GB RAM + 2 GB swap), 10 GiB gp3 disk |
+| Address | An **Elastic IP**, called `<EIP>` below. It stays the same across stop and start, so the ESP32 is flashed once. The real address is in `secrets.h`, which is git-ignored, and in the EC2 console. |
+| Security group | `wahhecg-sg`: inbound TCP 22 (SSH, for EC2 Instance Connect) and TCP 5000 (API and viewer) |
+| Code | `/home/ubuntu/ECG-WAHH`, a clone of this GitHub repo |
+| Python environment | `/home/ubuntu/ECG-WAHH/SOFTWARE/server/.venv` |
+| API key | `/etc/wahhecg.env` (`ECG_API_KEY=...`, readable only by root). The same value is `API_KEY` in `secrets.h`. |
+| Service | `wahhecg-api` (systemd). It starts on boot and restarts if it crashes. |
+| Recordings | `/home/ubuntu/ECG-WAHH/SOFTWARE/server/ecg.db` on the instance's disk |
+
+URLs:
+
+| What | URL |
+|---|---|
+| ESP32 upload (`SERVER_URL` in `secrets.h`) | `http://<EIP>:5000/api/records` |
+| Web viewer | `http://<EIP>:5000/` (a recording directly: `http://<EIP>:5000/?id=4821`) |
+| Health check | `http://<EIP>:5000/api/health`, which should return `{"cnn":true,"status":"ok"}` |
+
+The port comes straight after the IP: `http://<EIP>:5000/...`. With a slash before the colon (`http://<EIP>/:5000/...`) the request goes to port 80 and fails with "Unable to connect".
+
+#### Everyday operations
+
+All commands run on the instance: EC2 console -> Instances -> `wahhecg-server` -> **Connect** -> **EC2 Instance Connect** -> **Connect**.
+
+| Task | How |
+|---|---|
+| Start the server | EC2 console: **Instance state -> Start**, then wait about a minute. The Elastic IP and the service come back on their own. |
+| Stop the server (saves compute cost) | **Instance state -> Stop**. **Never Terminate**: that deletes the disk and every recording. While it is stopped the device shows `OFFLINE` results and nothing is stored. |
+| Is it running? | `systemctl status wahhecg-api --no-pager` and `curl http://127.0.0.1:5000/api/health` |
+| Live log (one line per record) | `journalctl -u wahhecg-api -f` (Ctrl+C to leave) |
+| Deploy new code | Push from the laptop, then on the instance: `cd ~/ECG-WAHH && git pull && sudo systemctl restart wahhecg-api` |
+| New Python packages | After a `requirements.txt` change: `cd ~/ECG-WAHH/SOFTWARE/server && .venv/bin/pip install -r requirements.txt && sudo systemctl restart wahhecg-api` |
+| Show the API key | `sudo cat /etc/wahhecg.env` |
+| Change the API key | `KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(24))"); echo "ECG_API_KEY=$KEY" \| sudo tee /etc/wahhecg.env; sudo systemctl restart wahhecg-api; echo $KEY`, then put it in `secrets.h` and re-upload `esp32_bridge.ino` |
+| Back up the recordings | From the laptop, with the key pair downloaded at launch: `scp -i wahhecg.pem ubuntu@<EIP>:~/ECG-WAHH/SOFTWARE/server/ecg.db .\server\ecg.db`. Keep the copy out of git. |
+
+What needs an ESP32 re-flash: a new API key, a new Wi-Fi name or password, or a new address (only if the Elastic IP is released). Server code changes, restarts and stop/start don't.
+
+#### Using the laptop tools against EC2
+
+`simulate_device.py` and `send_test_record.py` post to `ECG_URL`, which defaults to the local server. Point them at EC2 from `SOFTWARE\server` on the laptop:
+
+```powershell
+$env:ECG_URL = "http://<EIP>:5000/api/records"
+$env:ECG_API_KEY = "<the key from /etc/wahhecg.env>"
+.\.venv\Scripts\python.exe simulate_device.py --pvc
+.\.venv\Scripts\python.exe send_test_record.py 221 --afib
+```
+
+Quick test without Python:
+
+```powershell
+$body = @{ device_id = "pc-test"; fs = 250; samples = @(84) * 750 } | ConvertTo-Json -Compress
+Invoke-RestMethod -Method Post -Uri http://<EIP>:5000/api/records -ContentType "application/json" -Headers @{ "X-API-Key" = $env:ECG_API_KEY } -Body $body
+```
+
+`compare_beats.py` reads a database file, so back up `ecg.db` first (table above), then run `server\.venv\Scripts\python.exe ml\compare_beats.py --id 4821` from `SOFTWARE`.
+
+#### Cost and shutting down
+
+| Item | Price | Charged |
+|---|---|---|
+| t3.micro | about $0.01 per hour | only while running |
+| Elastic IP | about $0.005 per hour (about $3.60 a month) | the whole time it is allocated, even while the instance is stopped |
+| 10 GiB gp3 disk | about $0.80 a month | until the instance is terminated |
+
+Set a budget alert under **Billing -> Budgets** so a forgotten instance doesn't use up the credits. After the project: back up or delete `ecg.db`, **Terminate** the instance, then **Release** the Elastic IP (Network & Security -> Elastic IPs -> Actions -> Release). Releasing is what stops the IP charge, and the address can't be recovered afterwards.
+
+### Next steps
+
+The server and the viewer are deployed. What's left, in order:
+
+1. **Flash both boards with the final firmware.** `uno_ecg.ino` goes on the Uno (D0 wire unplugged during the upload). `esp32_bridge.ino` goes on the ESP32, with `secrets.h` holding the hotspot, `SERVER_URL "http://<EIP>:5000/api/records"` and the API key. Each board keeps its own sketch. The `firmware/bringup/` sketches are only for finding wiring faults, and after using one you upload the final sketch again.
+2. **Check the link on the bench.** The ESP32 Serial Monitor (115200 baud) should print `WiFi up` every 5 s. On the Uno, IDLE should show `W:OK`. Optionally run `b34_link_test_uno` first: it should show `ACK` and then `RES,<id>,2,0,POOR_SIGNAL`.
+3. **First end-to-end recording.** Record on a team member (laptop off its charger). The ESP32 log shows `POST -> 201`, the OLED shows an ID, and `http://<EIP>:5000/?id=<ID>` opens the same recording. Then run the hardware tests in [HARDWARE/README.md section 8](../HARDWARE/README.md#8-hardware-tests), including the no-Wi-Fi and server-down cases (stop the instance for the second one).
+4. **Human recordings (plan 8.4).** Five recordings per team member at rest, compared with a 30-second pulse count, plus one deliberately bad recording each. See [Human recordings](#human-recordings-plan-84-needs-the-hardware).
+5. **Check the real beats against the training data.** Back up `ecg.db` and run `compare_beats.py --id <ID>` on a few real recordings. If healthy recordings come out `IRREGULAR` or `POOR_SIGNAL`, tune `IRREGULAR_RATIO` or `MIN_BEAT_CORR` in `classifier.py`, push, and deploy with `git pull` + restart.
+6. **Before the demo.** Start the instance a few minutes early and open `/api/health`. Check that the hotspot is 2.4 GHz with internet access. Measure the battery pack (above 7 V). Follow the [demo script](#9-demo-script).
+7. **After the project.** Back up or delete the recordings, terminate the instance and release the Elastic IP.
 
 ## 5. Using the device
 
@@ -426,12 +515,18 @@ Each team member records 5 times sitting still while someone counts the wrist pu
 | Log says `CNN not used` | `models/ecg_cnn.npz` missing or from another version | Restore it from git or retrain; the server still works with the rules |
 | Every recording is `POOR_SIGNAL` | Noise, loose electrodes, or `MIN_BEAT_CORR` too strict | Look at the trace in the viewer; re-seat electrodes; tune with saved recordings |
 | Healthy people get `IRREGULAR` | Normal breathing-related variation | Raise `IRREGULAR_RATIO` slightly, based on your 8.4 recordings |
-| Viewer says "No recordings yet" | It looks at a different database | Start both programs from `SOFTWARE\server`, or set the same `ECG_DB` for both |
+| Viewer says "No recording with ID ..." | Typo, or the record went to another server (laptop vs. EC2) | Check the ID on the OLED; check `SERVER_URL` in `secrets.h` |
+| EC2: "Unable to connect to the remote server" | Slash before the port (`http://<EIP>/:5000/...`), instance stopped, or port 5000 not open | Use `http://<EIP>:5000/...`; start the instance; add inbound TCP 5000 from `0.0.0.0/0` to `wahhecg-sg` |
+| EC2: `/api/health` doesn't load but the instance is running | The service stopped or failed to start | On the instance: `curl http://127.0.0.1:5000/api/health`, `journalctl -u wahhecg-api -n 50`, `sudo systemctl restart wahhecg-api` |
+| EC2: the ESP32 worked before a stop/start but not after | The instance has no Elastic IP, so its public IP changed | Associate the Elastic IP (EC2 -> Elastic IPs), or put the new IP in `secrets.h` and re-flash |
+| EC2: server log shows 401 after changing the key | `/etc/wahhecg.env` and `secrets.h` differ | `sudo cat /etc/wahhecg.env`, copy the value into `secrets.h`, re-upload `esp32_bridge.ino` |
+| EC2: instance slow or the service gets killed | Out of memory on 1 GB | Check swap with `free -h`; re-create the 2 GB swap file if it is missing |
 
 ## 11. Safety and privacy
 
 - Battery power only. USB counts as a mains connection when the laptop is charging: with electrodes on a person, only connect to a laptop running on battery with its charger unplugged.
 - Not a medical device: say so in the demo. A worrying result means seeing a doctor, not trusting the device.
 - Electrodes are single use. Don't place them on broken or irritated skin; stop if the skin reacts. Don't test on anyone with a pacemaker or other implanted heart device.
-- Privacy: records are stored under a random ID with no names, but ECG data is health data. Keep `ecg.db` out of git (it is in `.gitignore`), don't upload it anywhere, and delete it after the project. The API key stops other devices on the hotspot from adding records. Plain HTTP is acceptable on a private hotspot for a lab demo, not for real patient data.
-- Keep keys out of code and notebooks: the API key lives in an environment variable on the laptop and in the git-ignored `secrets.h` on the ESP32.
+- Privacy: records are stored under a random ID with no names, but ECG data is health data. Keep `ecg.db` out of git (it is in `.gitignore`), don't upload it anywhere, and delete it after the project. The API key stops other devices on the hotspot from adding records. Plain HTTP is acceptable for a lab demo, not for real patient data.
+- The EC2 server is on the public internet. Anyone who knows or guesses one of the 9,000 sample IDs can open that recording in the viewer, and the API key travels unencrypted over HTTP. Record only team members who agree to it, don't store names, and delete `ecg.db` (or terminate the instance) after the project. Use this API key for nothing else, and change it if it has been shared.
+- Keep keys out of code and notebooks: the API key lives in `/etc/wahhecg.env` on the EC2 instance (or an environment variable on a laptop) and in the git-ignored `secrets.h` on the ESP32. Don't write the Elastic IP or the key into files that are committed to git.

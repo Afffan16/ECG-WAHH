@@ -31,35 +31,37 @@
   </header>
 
   <main class="wrap">
-    <section class="search-card" aria-labelledby="search-title">
-      <h1 id="search-title">Open a recording</h1>
-      <p class="muted">Enter the 4-digit sample ID from the device's result screen.</p>
-      <form id="lookup" class="lookup" autocomplete="off" novalidate>
-        <label class="sr-only" for="rid">Sample ID</label>
-        <input id="rid" name="id" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"
-               placeholder="4821" aria-describedby="message" autofocus>
-        <button id="go" class="btn btn-primary" type="submit">
-          <span class="btn-label">Open</span><span class="spinner" aria-hidden="true"></span>
-        </button>
-      </form>
-      <div id="recent" class="recent" hidden>
-        <span class="muted small">Recent on this device:</span>
-        <div id="recent-list" class="chips"></div>
+    <section class="card list-card" aria-labelledby="list-title">
+      <div class="card-head">
+        <div>
+          <h1 id="list-title">Recordings</h1>
+          <p class="muted small">Every recording from the device appears here automatically. <span id="list-count"></span></p>
+        </div>
+        <div class="toolbar">
+          <label class="toggle"><input id="follow" type="checkbox" checked> Open newest automatically</label>
+          <div class="seg" role="group" aria-label="Filter">
+            <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="seg-btn" data-filter="real" aria-pressed="false">Device only</button>
+          </div>
+        </div>
+      </div>
+      <div class="list-wrap">
+        <ul id="list" class="rec-list" aria-label="Recordings, newest first"></ul>
       </div>
       <p id="message" class="message" role="status" aria-live="polite"></p>
     </section>
 
     <section id="welcome" class="welcome">
-      <div class="tile"><span class="tile-n">1</span><div><strong>Record</strong><p class="muted">Press the record button and sit still for 3 seconds.</p></div></div>
-      <div class="tile"><span class="tile-n">2</span><div><strong>Note the ID</strong><p class="muted">The OLED shows a sample ID with the result.</p></div></div>
-      <div class="tile"><span class="tile-n">3</span><div><strong>Open it here</strong><p class="muted">See the waveform, every R peak and the CNN's class for each beat.</p></div></div>
+      <div class="tile"><span class="tile-n">1</span><div><strong>Record</strong><p class="muted">Press the record button and sit still for 3 seconds. The green LED stays on while recording.</p></div></div>
+      <div class="tile"><span class="tile-n">2</span><div><strong>Read the LEDs</strong><p class="muted">Green = normal, red + 3 beeps = abnormal, both blinking = record again.</p></div></div>
+      <div class="tile"><span class="tile-n">3</span><div><strong>See it here</strong><p class="muted">The recording appears at the top of this list within a few seconds.</p></div></div>
     </section>
 
     <section id="record" class="record" hidden aria-live="polite">
       <article id="verdict" class="card verdict" data-tone="ok">
         <div class="verdict-icon" aria-hidden="true"></div>
         <div class="verdict-body">
-          <p class="eyebrow">Sample <span id="v-id"></span></p>
+          <p class="eyebrow">Recording <span id="v-id"></span> <span id="v-sim" class="badge-sim" hidden>Simulated</span></p>
           <h2 id="v-title"></h2>
           <p id="v-text" class="verdict-text"></p>
           <p id="v-reason" class="verdict-reason" hidden></p>

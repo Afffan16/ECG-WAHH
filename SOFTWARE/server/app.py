@@ -93,6 +93,23 @@ def index():
     return app.send_static_file("index.html")
 
 
+SIMULATED_DEVICE = "simulated"   # device_id used by demo_feeder.py; the viewer labels these
+
+
+@app.get("/api/records")
+def list_records():
+    """Public list of recordings, newest first. ?limit=50 (1-200)."""
+    limit = request.args.get("limit", 50, type=int)
+    limit = max(1, min(200, limit if limit is not None else 50))
+    with sqlite3.connect(DB_PATH) as con:
+        rows = con.execute("SELECT id, created_at, device_id, label, code, bpm FROM records "
+                           "ORDER BY created_at DESC, rowid DESC LIMIT ?", (limit,)).fetchall()
+        total = con.execute("SELECT COUNT(*) FROM records").fetchone()[0]
+    items = [{"id": r[0], "created_at": r[1], "device_id": r[2], "label": r[3], "code": r[4],
+              "bpm": r[5], "simulated": r[2] == SIMULATED_DEVICE} for r in rows]
+    return jsonify(total=total, records=items)
+
+
 @app.get("/api/records/<int:rid>")
 def get_record(rid):
     """One stored recording, with the R peaks and the filtered trace for the viewer's chart."""
@@ -114,6 +131,7 @@ def get_record(rid):
                    mv_per_count=1 / COUNTS_PER_MV, baseline=BASELINE,
                    bpm_device=bpm_device, irr_device=irr_device, label=label, code=code,
                    abnormal=code == 1, bpm=bpm, details=json.loads(details),
+                   simulated=device == SIMULATED_DEVICE,
                    peaks=peaks, filtered_mv=filtered)
 
 
@@ -125,6 +143,6 @@ def security_headers(resp):
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
-    if request.path.startswith("/api/records/"):
+    if request.path.startswith("/api/records"):
         resp.headers["Cache-Control"] = "no-store"  # health data: don't keep it in caches
     return resp

@@ -19,7 +19,6 @@ const LABELS = {
                    text: "The signal was too flat, clipped or noisy to analyse. Re-seat the electrodes and sit still." },
 };
 const MIN_SPAN = 0.25;          // seconds
-const RECENT_KEY = "wahhecg.recent";
 
 const state = {
   rec: null,
@@ -83,73 +82,115 @@ async function checkHealth() {
 checkHealth();
 setInterval(() => { if (!document.hidden) checkHealth(); }, 20000);
 
-/* ------------------------------------------------------------------ recent IDs (this browser only) */
-function getRecent() {
-  try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch (e) { return []; }
-}
-function addRecent(id) {
-  const list = [id, ...getRecent().filter((x) => x !== id)].slice(0, 6);
-  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
-  renderRecent();
-}
-function renderRecent() {
-  const list = getRecent();
-  const box = $("recent-list");
-  box.replaceChildren();
-  list.forEach((id) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = id;
-    b.addEventListener("click", () => openRecord(id, true));
-    box.appendChild(b);
-  });
-  $("recent").hidden = list.length === 0;
-}
-renderRecent();
+/* ------------------------------------------------------------------ recordings list (public) */
+const list = { items: [], filter: "all", newestSeen: null, first: true };
+const SHORT_LABEL = {
+  NORMAL: "Normal", BRADYCARDIA: "Slow rate", TACHYCARDIA: "Fast rate", IRREGULAR: "Irregular",
+  ECTOPIC_BEATS: "Ectopic beats", POOR_SIGNAL: "Poor signal",
+};
 
-/* ------------------------------------------------------------------ lookup */
-$("rid").addEventListener("input", (e) => {
-  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
-});
-$("lookup").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const v = $("rid").value.trim();
-  if (!/^\d{4}$/.test(v) || +v < 1000) {
-    setMessage("Sample IDs are 4 digits, from 1000 to 9999.", true);
-    $("rid").focus();
+function toneOf(code) { return code === 0 ? "ok" : code === 1 ? "bad" : "warn"; }
+
+function timeAgo(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (!isFinite(s)) return iso;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  return new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
+}
+
+async function loadList() {
+  try {
+    const r = await fetch("/api/records?limit=100", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    list.items = j.records;
+    $("list-count").textContent = j.total ? j.total + " in total." : "";
+    if (list.first) setMessage("");
+    renderList();
+    const newest = list.items.find((x) => list.filter === "all" || !x.simulated);
+    const isNew = newest && newest.id !== list.newestSeen;
+    if (newest) list.newestSeen = newest.id;
+    if (isNew && $("follow").checked && (!list.first || !state.rec)) openRecord(newest.id, "replace");
+    list.first = false;
+  } catch (err) {
+    setMessage("Couldn't load the recordings (" + err.message + "). Is the server running?", true);
+  }
+}
+
+function renderList() {
+  const ul = $("list");
+  ul.replaceChildren();
+  const items = list.items.filter((x) => list.filter === "all" || !x.simulated);
+  $("welcome").hidden = items.length > 0 || !!state.rec;
+  if (!items.length) {
+    const li = document.createElement("li");
+    li.className = "rec-empty muted";
+    li.textContent = "No recordings yet. Press the record button on the device.";
+    ul.appendChild(li);
     return;
   }
-  openRecord(+v, true);
-});
+  items.forEach((x) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rec-row" + (state.rec && state.rec.id === x.id ? " active" : "");
+    b.dataset.tone = toneOf(x.code);
+    const dot = document.createElement("i"); dot.className = "rec-dot";
+    const label = document.createElement("span"); label.className = "rec-label";
+    label.textContent = SHORT_LABEL[x.label] || x.label;
+    const bpm = document.createElement("span"); bpm.className = "rec-bpm";
+    bpm.textContent = x.bpm == null ? "– BPM" : Math.round(x.bpm) + " BPM";
+    const when = document.createElement("span"); when.className = "rec-time muted";
+    when.textContent = timeAgo(x.created_at);
+    when.title = new Date(x.created_at).toLocaleString();
+    b.append(dot, label, bpm, when);
+    if (x.simulated) {
+      const s = document.createElement("span"); s.className = "badge-sim"; s.textContent = "Simulated";
+      b.appendChild(s);
+    }
+    b.addEventListener("click", () => {
+      if (list.items[0] && x.id !== list.items[0].id) $("follow").checked = false;  // user picked an older one
+      openRecord(x.id, true);
+    });
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+}
+
+document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+  list.filter = b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  list.newestSeen = null;
+  renderList();
+}));
+$("follow").addEventListener("change", () => { if ($("follow").checked) { list.newestSeen = null; loadList(); } });
 
 async function openRecord(id, push) {
-  const btn = $("go");
-  $("rid").value = String(id);
-  btn.classList.add("loading"); btn.disabled = true;
-  setMessage("Loading sample " + id + "…");
   try {
     const r = await fetch("/api/records/" + id, { cache: "no-store" });
-    if (r.status === 404) {
-      setMessage("No recording with ID " + id + ". Check the number on the device.", true);
-      return;
-    }
+    if (r.status === 404) { setMessage("Recording " + id + " no longer exists.", true); return; }
     if (!r.ok) throw new Error("HTTP " + r.status);
     const rec = await r.json();
     setMessage("");
-    if (push) history.pushState({ id }, "", "?id=" + id);
-    document.title = "Sample " + id + " · WAHHECG viewer";
-    addRecent(id);
+    if (push === "replace") history.replaceState({ id }, "", "?id=" + id);
+    else if (push) history.pushState({ id }, "", "?id=" + id);
+    document.title = "Recording " + id + " · WAHHECG viewer";
     showRecord(rec);
+    renderList();
   } catch (err) {
     setMessage("Couldn't reach the server (" + err.message + "). Is the API running?", true);
-  } finally {
-    btn.classList.remove("loading"); btn.disabled = false;
   }
 }
+
+loadList();
+setInterval(() => { if (!document.hidden) loadList(); }, 10000);
 
 window.addEventListener("popstate", () => {
   const id = new URLSearchParams(location.search).get("id");
   if (id && /^\d{4}$/.test(id)) openRecord(+id, false);
-  else { $("record").hidden = true; $("welcome").hidden = false; document.title = "WAHHECG viewer"; }
+  else { $("record").hidden = true; state.rec = null; renderList(); document.title = "WAHHECG viewer"; }
 });
 
 /* ------------------------------------------------------------------ render a record */
@@ -185,8 +226,12 @@ function showRecord(rec) {
   $("v-id").textContent = rec.id;
   $("v-title").textContent = info.title;
   $("v-text").textContent = info.text;
-  $("v-reason").hidden = !d.reason;
-  $("v-reason").textContent = d.reason ? "Reason: " + d.reason + "." : "";
+  $("v-sim").hidden = !rec.simulated;
+  const notes = [];
+  if (d.reason) notes.push("Reason: " + d.reason + ".");
+  if (rec.simulated) notes.push("Simulated demo data generated by the server, not a measurement from the device.");
+  $("v-reason").hidden = notes.length === 0;
+  $("v-reason").textContent = notes.join(" ");
   $("v-bpm").textContent = rec.bpm == null ? "–" : Math.round(rec.bpm);
 
   $("s-dev").textContent = rec.bpm_device ? rec.bpm_device + " BPM" : "no beats";
@@ -613,4 +658,4 @@ $("print").addEventListener("click", () => window.print());
 
 /* ------------------------------------------------------------------ start */
 const startId = new URLSearchParams(location.search).get("id");
-if (startId && /^\d{4}$/.test(startId)) openRecord(+startId, false);
+if (startId && /^\d{4}$/.test(startId)) { $("follow").checked = false; openRecord(+startId, false); }

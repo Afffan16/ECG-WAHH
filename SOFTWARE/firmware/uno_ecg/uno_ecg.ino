@@ -1,72 +1,69 @@
 /*
-  WAHHECG - Arduino Uno firmware (uno_ecg.ino)
+  WAHHECG - Arduino Uno firmware (uno_ecg.ino), LED version (no OLED)
   Portable Wi-Fi ECG monitor, Embedded Systems Design Lab, Bahria University Karachi.
 
   - Samples the AD8232 on A0 at exactly 250 Hz: Timer1 CTC interrupt + register-level ADC
   - 5-point moving average in the ISR (zero gain at 50 Hz and 100 Hz), 8-bit samples
-  - Finite state machine: IDLE -> RECORDING -> UPLOADING -> RESULT
-  - 128x64 SSD1306 OLED with U8g2 in page mode (128-byte buffer)
+  - Finite state machine: IDLE -> RECORDING -> UPLOADING -> RESULT -> IDLE
   - Binary frame to the ESP32 over the hardware USART (38400 baud), reply lines back
-  - Joystick review (scroll, zoom) of the recording, LEDs and buzzer for the result
+  - Every recording goes to the server; results and states are shown with the two LEDs
+    and the buzzer. The recordings themselves are viewed on the web dashboard.
 
-  ADC, Timer1, USART and TWI (I2C) are all driven at register level. With the Arduino
-  Serial object and the Wire library, global RAM use was 1,769 bytes (86 %); without them
-  it is about 1,540 bytes (75 %), under the plan's limit of 1,600 (decision D1).
+  LED and buzzer codes:
+    IDLE, electrodes on, Wi-Fi up     green blink every 2 s
+    IDLE, electrodes on, Wi-Fi down   red blink every 2 s
+    IDLE, an electrode off            red blinks once per second
+    Button pressed with electrode off 2 beeps (no recording)
+    RECORDING (3 s)                   1 beep, green steady
+    UPLOADING                         green and red alternate quickly
+    RESULT normal                     green steady, 1 beep
+    RESULT abnormal                   red steady, 3 beeps
+    RESULT poor signal                both blink together, 2 beeps
+    RESULT offline (server not reached): the same colour, but blinking once per second;
+                                      the label comes from the Uno's own rules
+  The result stays for RESULT_HOLD_MS (or until the button is pressed), then IDLE again.
 
-  Board: Arduino Uno. Library: U8g2 (Library Manager).
-  Wiring: HARDWARE/README.md. UNPLUG THE WIRE ON D0 WHILE UPLOADING THIS SKETCH.
+  Board: Arduino Uno. No libraries needed.
+  Wiring: HARDWARE/README.md (the OLED and the joystick are no longer used).
+  UNPLUG THE WIRE ON D0 WHILE UPLOADING THIS SKETCH.
   Not a medical device.
 */
 #include <Arduino.h>
-#include <U8g2lib.h>
 #include <util/atomic.h>
 #include <stdlib.h>
 #include <string.h>
 
 // ---------------------------------------------------------------- settings
 const uint8_t PIN_BUTTON    = 2;   // INT0: record button to GND (100 nF across it)
-const uint8_t PIN_JOY_SW    = 3;   // joystick press to GND
 const uint8_t PIN_LED_GREEN = 4;   // via 220 ohm
 const uint8_t PIN_LED_RED   = 5;   // via 220 ohm
 const uint8_t PIN_BUZZER    = 6;   // active buzzer module SIG
 const uint8_t PIN_LO_PLUS   = 7;   // AD8232 LO+ (HIGH = electrode off)
 const uint8_t PIN_LO_MINUS  = 8;   // AD8232 LO-
-const uint8_t PIN_JOY_X     = A1;  // read only in RESULT (decision D4)
-const uint8_t PIN_JOY_Y     = A2;
 // The ECG input is A0, selected directly in ADMUX.
 
-const uint8_t OLED_I2C_ADDR = 0x3C;    // 7-bit address from the I2C scanner (some modules: 0x3D)
 const bool BUZZER_ACTIVE_LOW = false;  // true if your buzzer module sounds on LOW
-const bool JOY_INVERT_X = false;       // flip if scrolling goes the wrong way
-const bool JOY_INVERT_Y = false;       // flip if zoom goes the wrong way
+const uint32_t RESULT_HOLD_MS = 15000; // how long the result LEDs stay on
 
 // 1: toggle D9 in the sampling ISR. An oscilloscope on D9 must show 125 Hz (plan 8.1).
 #define SAMPLE_RATE_TEST_PIN 0
 
 const uint16_t FS = 250;                       // samples per second
-const uint8_t  RECORD_SECONDS = 3;             // 4 s (1000 bytes) is the most the RAM allows
-const uint16_t BUF_LEN = FS * RECORD_SECONDS;  // 750 bytes, 8-bit samples (decision D1)
+const uint8_t  RECORD_SECONDS = 3;             // the server accepts 1-4 s (250-1000 samples)
+const uint16_t BUF_LEN = FS * RECORD_SECONDS;  // 750 bytes, 8-bit samples
 
 const uint8_t  IRREGULAR_PCT = 20;   // offline rules, same thresholds as the server
 const uint8_t  BRADY_BPM = 50;
 const uint8_t  TACHY_BPM = 100;
 
-struct Trace {                    // one waveform on the screen (declared before any function)
-  uint16_t start;                 // first sample
-  uint8_t step;                   // samples per pixel column
-  uint8_t cols;                   // columns to draw (max 128)
-  bool ring;                      // wrap around the buffer (live view)
-  uint8_t lo, span;               // autoscale, computed once per frame
-};
-
-// ---------------------------------------------------------------- USART to the ESP32 (Lab 14)
+// ---------------------------------------------------------------- USART to the ESP32
 // 38400 baud 8N1. Receive: RX-complete interrupt into a ring buffer. Transmit: polled.
 const uint8_t RX_SIZE = 48;       // longest burst: a RES line (28 bytes) + a WIFI line (7)
 volatile uint8_t rxBuf[RX_SIZE];
 volatile uint8_t rxHead = 0, rxTail = 0;
 
 void uartBegin() {
-  UBRR0  = F_CPU / 16 / 38400 - 1;          // 25 -> 38462 baud, 0.16 % error (decision D6)
+  UBRR0  = F_CPU / 16 / 38400 - 1;          // 25 -> 38462 baud, 0.16 % error
   UCSR0A = 0;                               // normal speed (U2X0 = 0)
   UCSR0C = _BV(UCSZ01) | _BV(UCSZ00);       // 8 data bits, no parity, 1 stop bit
   UCSR0B = _BV(RXEN0) | _BV(TXEN0) | _BV(RXCIE0);
@@ -92,65 +89,7 @@ void uartWrite(uint8_t b) {
   UDR0 = b;
 }
 
-// ---------------------------------------------------------------- I2C (TWI) for the OLED (Lab 10)
-// Register-level TWI master at 400 kHz, given to U8g2 as its byte-transfer callback.
-bool twiOk = true;                // false after a timeout (OLED missing): stop sending
-
-bool twiWait() {                  // wait for TWINT, at most about 2 ms
-  for (uint16_t n = 0; n < 4000; n++) if (TWCR & _BV(TWINT)) return true;
-  return false;
-}
-
-uint8_t oledByteCb(u8x8_t *u8x8, uint8_t msg, uint8_t argInt, void *argPtr) {
-  switch (msg) {
-    case U8X8_MSG_BYTE_INIT:
-      PORTC |= _BV(PC4) | _BV(PC5);         // internal pull-ups on SDA (A4) and SCL (A5)
-      TWSR = 0;                             // prescaler 1
-      TWBR = (F_CPU / 400000UL - 16) / 2;   // 12 -> 400 kHz SCL
-      TWCR = _BV(TWEN);
-      break;
-    case U8X8_MSG_BYTE_START_TRANSFER:
-      TWCR = _BV(TWINT) | _BV(TWSTA) | _BV(TWEN);          // START condition
-      twiOk = twiWait();
-      if (twiOk) {
-        TWDR = u8x8_GetI2CAddress(u8x8);                    // 0x78 = 0x3C << 1, write
-        TWCR = _BV(TWINT) | _BV(TWEN);
-        twiOk = twiWait();
-      }
-      break;
-    case U8X8_MSG_BYTE_SEND: {
-      const uint8_t *p = (const uint8_t *)argPtr;
-      while (argInt-- && twiOk) {
-        TWDR = *p++;
-        TWCR = _BV(TWINT) | _BV(TWEN);
-        twiOk = twiWait();
-      }
-      break;
-    }
-    case U8X8_MSG_BYTE_END_TRANSFER:
-      TWCR = _BV(TWINT) | _BV(TWSTO) | _BV(TWEN);          // STOP condition
-      for (uint16_t n = 0; n < 4000 && (TWCR & _BV(TWSTO)); n++) {}
-      break;
-    case U8X8_MSG_BYTE_SET_DC:
-      break;
-    default:
-      return 0;
-  }
-  return 1;
-}
-
-// U8g2 with the SSD1306 128x64 driver in page mode ("_1": 128-byte buffer) on our TWI driver.
-class OledTwi : public U8G2 {
- public:
-  OledTwi() : U8G2() {
-    u8g2_Setup_ssd1306_i2c_128x64_noname_1(&u8g2, U8G2_R0, oledByteCb, u8x8_gpio_and_delay_arduino);
-  }
-};
-OledTwi oled;
-
-// ---------------------------------------------------------------- sampling (Labs 6 and 9)
-// Not volatile: the main code reads it only after taking an atomic snapshot of writeIdx,
-// and ATOMIC_BLOCK acts as a compiler memory barrier.
+// ---------------------------------------------------------------- sampling
 uint8_t ecg[BUF_LEN];
 volatile uint16_t writeIdx = 0;
 volatile bool recording = false;   // true: fill ecg[] once from 0 to BUF_LEN-1
@@ -173,7 +112,7 @@ void startSampling() {
 void stopSampling() {
   TIMSK1 = 0;                     // no more sampling interrupts
   TCCR1B = 0;                     // stop Timer1
-  while (ADCSRA & _BV(ADSC)) {}   // let the last conversion finish before any analogRead()
+  while (ADCSRA & _BV(ADSC)) {}   // let the last conversion finish
 }
 
 ISR(TIMER1_COMPA_vect) {
@@ -184,7 +123,7 @@ ISR(TIMER1_COMPA_vect) {
   uint16_t raw = ADC;             // result of the conversion started 4 ms ago
   ADCSRA |= _BV(ADSC);            // start the next one: samples stay exactly 4 ms apart
 
-  sum += raw - ring[pos];         // 5-point moving average (decision D5)
+  sum += raw - ring[pos];         // 5-point moving average
   ring[pos] = raw;
   if (++pos == 5) pos = 0;
   uint8_t s = sum / 20;           // /5 (average) then /4 (10-bit -> 8-bit)
@@ -192,26 +131,17 @@ ISR(TIMER1_COMPA_vect) {
   if (recording) {                // RECORDING: fill the buffer once
     ecg[writeIdx] = s;
     if (++writeIdx == BUF_LEN) { recording = false; recordDone = true; }
-  } else if (!recordDone) {       // IDLE: ring buffer for the live view
-    ecg[writeIdx] = s;
-    if (++writeIdx == BUF_LEN) writeIdx = 0;
-  }                               // after recordDone: keep the recording untouched
+  }                               // IDLE: the filter keeps running so the first samples are settled
 #if SAMPLE_RATE_TEST_PIN
   PINB = _BV(PINB1);              // toggle D9
 #endif
-}
-
-uint16_t snapshotWriteIdx() {
-  uint16_t w;
-  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { w = writeIdx; }
-  return w;
 }
 
 void beginRecording() {
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { writeIdx = 0; recordDone = false; recording = true; }
 }
 
-void restartLive() {              // RESULT -> IDLE, or after an aborted recording
+void restartLive() {              // back to IDLE, or after an aborted recording
   stopSampling();
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { writeIdx = 0; recordDone = false; recording = false; }
   startSampling();
@@ -222,7 +152,7 @@ volatile bool buttonFlag = false;
 
 void onButton() {                 // falling edge
   static uint32_t last = 0;
-  uint32_t now = millis();        // readable in an ISR; it just doesn't advance during it
+  uint32_t now = millis();
   if (now - last > 250) buttonFlag = true;
   last = now;                     // every bounce restarts the 250 ms quiet period
 }
@@ -230,7 +160,7 @@ void onButton() {                 // falling edge
 bool takeButtonPress() {
   if (!buttonFlag) return false;
   buttonFlag = false;
-  return digitalRead(PIN_BUTTON) == LOW;  // a release bounce is a short glitch; a real press is still held
+  return digitalRead(PIN_BUTTON) == LOW;  // a release bounce is short; a real press is still held
 }
 
 // ---------------------------------------------------------------- electrodes
@@ -291,7 +221,7 @@ void analyseRecording() {
   if (peakCount >= 3) irregPct = min(255UL, (uint32_t)(rrMax - rrMin) * 100 / rrMean);
 }
 
-// ---------------------------------------------------------------- UART link (Lab 14, plan B2)
+// ---------------------------------------------------------------- UART link (plan B2)
 char lineBuf[32];                 // one reply line from the ESP32
 bool wifiOk = false;
 uint32_t lastWifiLine = 0;
@@ -317,34 +247,27 @@ bool readLine() {                 // non-blocking; true when a complete line is 
 }
 
 // ---------------------------------------------------------------- result
-uint16_t resId;
 uint8_t resCode;                  // 0 normal, 1 abnormal, 2 poor signal
-uint8_t resBpm;
-char resLabel[16];
 bool resOffline;
 
-bool parseResult(const char *s) { // "RES,4821,0,72,NORMAL"
+// "RES,<id>,<code>,<bpm>,<label>": only the code is needed; the web dashboard shows the rest.
+bool parseResult(const char *s) {
   if (strncmp(s, "RES,", 4) != 0) return false;
   char *p;
-  unsigned long id = strtoul(s + 4, &p, 10);
+  strtoul(s + 4, &p, 10);                     // sample ID (not shown on the device)
   if (*p != ',') return false;
   unsigned long code = strtoul(p + 1, &p, 10);
-  if (*p != ',') return false;
-  unsigned long b = strtoul(p + 1, &p, 10);
-  if (*p != ',' || p[1] == '\0' || id > 9999 || code > 2) return false;
-  resId = id; resCode = code; resBpm = min(b, 255UL);
-  strncpy(resLabel, p + 1, sizeof(resLabel) - 1);
-  resLabel[sizeof(resLabel) - 1] = '\0';
+  if (*p != ',' || code > 2) return false;
+  resCode = code;
   return true;
 }
 
 void setOfflineResult() {         // the Uno's own rules when the server can't be reached
-  resId = 0; resBpm = bpm;
-  if (peakCount < 2)                { resCode = 2; strcpy_P(resLabel, PSTR("NO_BEATS")); }
-  else if (irregPct > IRREGULAR_PCT) { resCode = 1; strcpy_P(resLabel, PSTR("IRREGULAR")); }
-  else if (bpm < BRADY_BPM)         { resCode = 1; strcpy_P(resLabel, PSTR("BRADYCARDIA")); }
-  else if (bpm > TACHY_BPM)         { resCode = 1; strcpy_P(resLabel, PSTR("TACHYCARDIA")); }
-  else                              { resCode = 0; strcpy_P(resLabel, PSTR("NORMAL")); }
+  if (peakCount < 2)                 resCode = 2;
+  else if (irregPct > IRREGULAR_PCT) resCode = 1;
+  else if (bpm < BRADY_BPM)          resCode = 1;
+  else if (bpm > TACHY_BPM)          resCode = 1;
+  else                               resCode = 0;
 }
 
 // ---------------------------------------------------------------- LEDs and buzzer
@@ -353,11 +276,9 @@ uint32_t beepAt = 0;
 
 void setBuzzer(bool on) { digitalWrite(PIN_BUZZER, (on != BUZZER_ACTIVE_LOW) ? HIGH : LOW); }
 
-void outputsOff() {
-  digitalWrite(PIN_LED_GREEN, LOW);
-  digitalWrite(PIN_LED_RED, LOW);
-  setBuzzer(false);
-  beepToggles = 0;
+void setLeds(bool green, bool red) {
+  digitalWrite(PIN_LED_GREEN, green ? HIGH : LOW);
+  digitalWrite(PIN_LED_RED, red ? HIGH : LOW);
 }
 
 void startBeeps(uint8_t n) { beepToggles = 2 * n; beepAt = millis(); setBuzzer(true); }
@@ -369,267 +290,81 @@ void updateBuzzer() {             // non-blocking 150 ms on / 150 ms off
   setBuzzer(beepToggles != 0 && (beepToggles & 1) == 0);
 }
 
-// ---------------------------------------------------------------- joystick review (plan B1.8)
-const uint8_t ZOOM_STEPS[] = { 6, 4, 2, 1 };  // samples per column: 3, 2, 1, 0.5 s on screen
-uint8_t zoomIdx = 0;
-uint16_t viewStart = 0;
-uint16_t joyRestX = 512, joyRestY = 512;
-uint32_t joyLastRead = 0;
-bool zoomArmed = true;
+// ---------------------------------------------------------------- state machine
+enum State : uint8_t { IDLE, RECORDING, UPLOADING, RESULT };
+State state = IDLE;
+uint32_t resultAt = 0;
 
-uint16_t visibleSamples(uint8_t step) { uint16_t v = 128u * step; return v > BUF_LEN ? BUF_LEN : v; }
-uint16_t maxStart(uint8_t step) { return BUF_LEN - visibleSamples(step); }
-
-void calibrateJoystick() {        // in setup(), before sampling starts
-  uint32_t sx = 0, sy = 0;
-  for (uint8_t i = 0; i < 16; i++) { sx += analogRead(PIN_JOY_X); sy += analogRead(PIN_JOY_Y); delay(2); }
-  joyRestX = sx / 16;
-  joyRestY = sy / 16;
-}
-
-void handleJoystick() {           // analogRead() is safe here: sampling is stopped
-  if (digitalRead(PIN_JOY_SW) == LOW) { zoomIdx = 0; viewStart = 0; return; }
-  if (millis() - joyLastRead < 120) return;
-  joyLastRead = millis();
-  int dx = (int)analogRead(PIN_JOY_X) - (int)joyRestX;
-  int dy = (int)analogRead(PIN_JOY_Y) - (int)joyRestY;
-  if (JOY_INVERT_X) dx = -dx;
-  if (JOY_INVERT_Y) dy = -dy;
-  uint8_t step = ZOOM_STEPS[zoomIdx];
-
-  if (dx > 200 || dx < -200) {    // scroll by 16 columns
-    int32_t s = (int32_t)viewStart + (dx > 0 ? 16 : -16) * (int32_t)step;
-    viewStart = constrain(s, 0, (int32_t)maxStart(step));
-  }
-  if (dy > 200 || dy < -200) {    // zoom: one step per push, keeping the centre in view
-    if (zoomArmed) {
-      zoomArmed = false;
-      uint8_t idx = zoomIdx;
-      if (dy > 0 && idx < sizeof(ZOOM_STEPS) - 1) idx++;
-      else if (dy < 0 && idx > 0) idx--;
-      if (idx != zoomIdx) {
-        uint16_t centre = viewStart + visibleSamples(step) / 2;
-        zoomIdx = idx;
-        uint8_t ns = ZOOM_STEPS[zoomIdx];
-        int32_t s = (int32_t)centre - visibleSamples(ns) / 2;
-        viewStart = constrain(s, 0, (int32_t)maxStart(ns));
-      }
+void updateLeds() {
+  uint32_t t = millis();
+  switch (state) {
+    case IDLE:
+      if (leadsOff) setLeds(false, t % 1000 < 500);
+      else { bool flash = t % 2000 < 80; setLeds(wifiOk && flash, !wifiOk && flash); }
+      break;
+    case RECORDING:
+      setLeds(true, false);
+      break;
+    case UPLOADING: {
+      bool a = t % 300 < 150;
+      setLeds(a, !a);
+      break;
     }
-  } else if (dy > -100 && dy < 100) {
-    zoomArmed = true;             // back near the centre: the next push zooms again
-  }
-}
-
-// ---------------------------------------------------------------- drawing (Labs 3 and 10)
-const __FlashStringHelper *msgText = nullptr;
-uint32_t msgUntil = 0;
-
-void showMessage(const __FlashStringHelper *m, uint16_t ms = 2500) { msgText = m; msgUntil = millis() + ms; }
-
-bool messageActive() {
-  if (msgText && (int32_t)(millis() - msgUntil) >= 0) msgText = nullptr;
-  return msgText != nullptr;
-}
-
-void drawMessage() {              // bottom line, drawn over the waveform
-  oled.setDrawColor(0);
-  oled.drawBox(0, 53, 128, 11);
-  oled.setDrawColor(1);
-  oled.drawHLine(0, 53, 128);
-  oled.setCursor(2, 54);
-  oled.print(msgText);
-}
-
-void printTenths(uint16_t tenths) { oled.print(tenths / 10); oled.print('.'); oled.print(tenths % 10); }
-
-void printLabel(const char *s) {  // "ECTOPIC_BEATS" -> "ECTOPIC BEATS"
-  for (; *s; s++) oled.print(*s == '_' ? ' ' : *s);
-}
-
-inline uint8_t sampleAt(const Trace &t, uint16_t i) {
-  uint16_t k = t.start + i;
-  if (t.ring && k >= BUF_LEN) k -= BUF_LEN;
-  return ecg[k];
-}
-
-void autoscale(Trace &t) {
-  uint8_t lo = 255, hi = 0;
-  uint16_t n = (uint16_t)t.cols * t.step;
-  for (uint16_t i = 0; i < n; i++) {
-    uint8_t v = sampleAt(t, i);
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
-  }
-  if (n == 0) { lo = 0; hi = 0; }
-  t.lo = lo;
-  t.span = max(hi - lo, 8);
-}
-
-// Min/max per column, like a digital oscilloscope, so no R peak is skipped.
-void drawTrace(const Trace &t, uint8_t top, uint8_t bottom) {
-  uint8_t h = bottom - top;
-  for (uint8_t x = 0; x < t.cols; x++) {
-    uint8_t cMin = 255, cMax = 0;
-    for (uint8_t j = 0; j < t.step; j++) {
-      uint8_t v = sampleAt(t, (uint16_t)x * t.step + j);
-      if (v < cMin) cMin = v;
-      if (v > cMax) cMax = v;
+    case RESULT: {
+      bool on = resOffline ? (t % 1000 < 500) : true;
+      if (resCode == 0)      setLeds(on, false);
+      else if (resCode == 1) setLeds(false, on);
+      else { bool f = t % 500 < 250; setLeds(f, f); }
+      break;
     }
-    uint8_t yTop = bottom - (uint16_t)(cMax - t.lo) * h / t.span;
-    uint8_t yBot = bottom - (uint16_t)(cMin - t.lo) * h / t.span;
-    oled.drawVLine(x, yTop, yBot - yTop + 1);
   }
 }
 
-void drawSplash() {
-  oled.firstPage();
-  do {
-    oled.setCursor(43, 8);  oled.print(F("WAHHECG"));
-    oled.setCursor(10, 24); oled.print(F("Wi-Fi ECG monitor"));
-    oled.setCursor(4, 44);  oled.print(F("Not a medical device"));
-  } while (oled.nextPage());
-}
-
-void drawIdle() {
-  uint16_t w = snapshotWriteIdx();   // the ISR only overwrites samples older than the window
-  Trace t = { (uint16_t)((w + BUF_LEN - 512) % BUF_LEN), 4, 128, true, 0, 0 };
-  autoscale(t);
-  bool msg = messageActive();
-  oled.firstPage();
-  do {
-    oled.setCursor(0, 0);  oled.print(F("READY"));
-    oled.setCursor(42, 0); oled.print(wifiOk ? F("W:OK") : F("W:--"));
-    oled.setCursor(80, 0); oled.print(leadsOff ? F("LEAD OFF") : F("LEAD OK"));
-    drawTrace(t, 12, 63);
-    if (msg) drawMessage();
-  } while (oled.nextPage());
-}
-
-void drawRecording() {
-  uint16_t w = snapshotWriteIdx();
-  uint16_t start = w > 512 ? w - 512 : 0;
-  Trace t = { start, 4, (uint8_t)((w - start) / 4), false, 0, 0 };
-  autoscale(t);
-  oled.firstPage();
-  do {
-    oled.setCursor(0, 0);
-    oled.print(F("REC "));
-    printTenths((uint32_t)w * 10 / FS);
-    oled.print('/');
-    printTenths(RECORD_SECONDS * 10);
-    oled.print('s');
-    oled.drawFrame(80, 1, 48, 8);
-    oled.drawBox(80, 1, (uint32_t)w * 48 / BUF_LEN, 8);
-    drawTrace(t, 12, 63);
-  } while (oled.nextPage());
+void enterResult(bool offline) {
+  resOffline = offline;
+  if (offline) setOfflineResult();
+  startBeeps(resCode == 0 ? 1 : resCode == 1 ? 3 : 2);
+  resultAt = millis();
+  state = RESULT;
 }
 
 uint8_t attempts;                 // frame send attempts (max 3)
 bool gotAck;
 uint32_t t0;                      // start of the current wait
 
-void drawUploading() {
-  oled.firstPage();
-  do {
-    oled.setCursor(0, 0);
-    oled.print(F("UPLOADING try "));
-    oled.print(attempts);
-    oled.print(F("/3"));
-    oled.setCursor(0, 14);
-    if (peakCount < 2) oled.print(F("Uno: no beats found"));
-    else { oled.print(F("Uno: ")); oled.print(bpm); oled.print(F(" BPM  irr ")); oled.print(irregPct); oled.print('%'); }
-    oled.setCursor(0, 28);
-    if (gotAck) { oled.print(F("Server: waiting ")); oled.print((millis() - t0) / 1000); oled.print('s'); }
-    else oled.print(F("Sending to ESP32..."));
-    oled.setCursor(0, 44);
-    oled.print(wifiOk ? F("Wi-Fi connected") : F("Wi-Fi not connected"));
-  } while (oled.nextPage());
-}
-
-void drawReview() {
-  uint8_t step = ZOOM_STEPS[zoomIdx];
-  uint16_t avail = (BUF_LEN - viewStart) / step;
-  Trace t = { viewStart, step, (uint8_t)min(128u, avail), false, 0, 0 };
-  autoscale(t);
-  bool msg = messageActive();
-  oled.firstPage();
-  do {
-    oled.setCursor(0, 0);
-    if (resOffline) oled.print(F("OFFLINE"));
-    else { oled.print(F("ID ")); oled.print(resId); }
-    oled.setCursor(74, 0);
-    if (resBpm) { oled.print(resBpm); oled.print(F(" BPM")); } else oled.print(F("-- BPM"));
-    oled.setCursor(0, 10);
-    if (resCode == 2) oled.print(F("Re-record"));
-    else printLabel(resLabel);
-    oled.setCursor(104, 10);
-    printTenths((uint32_t)visibleSamples(step) * 10 / FS);
-    oled.print('s');
-    for (uint8_t k = 0; k < peakCount; k++) {   // tick above each R peak found by the Uno
-      if (peaks[k] < viewStart) continue;
-      uint16_t x = (peaks[k] - viewStart) / step;
-      if (x < t.cols) oled.drawVLine(x, 21, 3);
-    }
-    drawTrace(t, 25, 63);
-    if (msg) drawMessage();
-  } while (oled.nextPage());
-}
-
-// ---------------------------------------------------------------- state machine (Lab 5)
-enum State : uint8_t { IDLE, RECORDING, UPLOADING, RESULT };
-State state = IDLE;
-
-// offlineWhy: reason shown on the bottom line when the server result is not available.
-void enterResult(const __FlashStringHelper *offlineWhy) {
-  resOffline = offlineWhy != nullptr;
-  if (resOffline) setOfflineResult();
-  digitalWrite(PIN_LED_GREEN, resCode == 0 ? HIGH : LOW);
-  digitalWrite(PIN_LED_RED, resCode == 1 ? HIGH : LOW);
-  if (resCode == 1) startBeeps(3);
-  if (resOffline) showMessage(offlineWhy, 6000);
-  else if (resCode == 2) showMessage(F("Poor signal"));
-  zoomIdx = 0;
-  viewStart = 0;
-  zoomArmed = true;
-  state = RESULT;
-}
-
-const __FlashStringHelper *errReason(char n) {  // "ERR,<n>" from the ESP32
-  if (n == '1') return F("No Wi-Fi");
-  if (n == '2') return F("Server error/timeout");
-  if (n == '3') return F("Bad server reply");
-  return F("Upload failed");
-}
-
-void retryOrGiveUp(const __FlashStringHelper *why) {
+void retryOrGiveUp() {
   if (attempts < 3) { attempts++; gotAck = false; sendFrame(); t0 = millis(); }
-  else enterResult(why);          // offline: use the Uno's own result
+  else enterResult(true);         // offline: use the Uno's own result
+}
+
+void backToIdle() {
+  setLeds(false, false);
+  restartLive();
+  state = IDLE;
 }
 
 void setup() {
   pinMode(PIN_BUTTON, INPUT_PULLUP);
-  pinMode(PIN_JOY_SW, INPUT_PULLUP);
   pinMode(PIN_LO_PLUS, INPUT);
   pinMode(PIN_LO_MINUS, INPUT);
   pinMode(PIN_LED_GREEN, OUTPUT);
   pinMode(PIN_LED_RED, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
-  outputsOff();
+  setBuzzer(false);
 #if SAMPLE_RATE_TEST_PIN
   pinMode(9, OUTPUT);
 #endif
-  uartBegin();                    // to the ESP32 (decision D6)
+  uartBegin();                    // to the ESP32
 
-  oled.setI2CAddress(OLED_I2C_ADDR * 2);  // U8g2 stores the 8-bit (shifted) address
-  oled.begin();                   // runs U8X8_MSG_BYTE_INIT: TWI at 400 kHz
-  oled.setFont(u8g2_font_6x10_tr);
-  oled.setFontPosTop();
-  drawSplash();
+  setLeds(true, true);            // start-up: both LEDs and one beep for 0.5 s
+  setBuzzer(true);
+  delay(150);
+  setBuzzer(false);
+  delay(350);
+  setLeds(false, false);
 
-  calibrateJoystick();            // analogRead() is still allowed: sampling not started yet
   leadsOff = leadsOffRaw();
   attachInterrupt(digitalPinToInterrupt(PIN_BUTTON), onButton, FALLING);
-  delay(1500);
   startSampling();
 }
 
@@ -643,32 +378,29 @@ void loop() {
   // status lines during an HTTP request, which can take up to 15 s.
   if (state != UPLOADING && millis() - lastWifiLine > 12000) wifiOk = false;
   updateLeads();
+  updateBuzzer();
 
   switch (state) {
     case IDLE:
       if (takeButtonPress()) {
-        if (leadsOff) showMessage(F("Check electrodes"));
-        else { msgText = nullptr; beginRecording(); state = RECORDING; }
+        if (leadsOff) startBeeps(2);
+        else { startBeeps(1); beginRecording(); state = RECORDING; }
       }
-      if (state == IDLE) drawIdle();
       break;
 
     case RECORDING:
       buttonFlag = false;         // ignore presses while recording
       if (leadsOff) {
         restartLive();
-        showMessage(F("Lead off - aborted"));
+        startBeeps(2);            // aborted: an electrode came off
         state = IDLE;
       } else if (recordDone) {
-        stopSampling();           // frees the ADC for the joystick (decision D4)
+        stopSampling();
         analyseRecording();
         attempts = 1; gotAck = false;
-        drawUploading();
         sendFrame();
         t0 = millis();
         state = UPLOADING;
-      } else {
-        drawRecording();
       }
       break;
 
@@ -676,28 +408,19 @@ void loop() {
       buttonFlag = false;
       if (lineReady) {
         if (strcmp(lineBuf, "ACK") == 0)            { gotAck = true; t0 = millis(); }
-        else if (strcmp(lineBuf, "NAK") == 0)       retryOrGiveUp(F("Link error (NAK)"));
-        else if (parseResult(lineBuf))              enterResult(nullptr);
-        else if (strncmp(lineBuf, "ERR,", 4) == 0)  enterResult(errReason(lineBuf[4]));
+        else if (strcmp(lineBuf, "NAK") == 0)       retryOrGiveUp();
+        else if (parseResult(lineBuf))              enterResult(false);
+        else if (strncmp(lineBuf, "ERR,", 4) == 0)  enterResult(true);
       }
       if (state == UPLOADING) {
-        if (!gotAck && millis() - t0 > 1000) retryOrGiveUp(F("No reply from ESP32"));
-        else if (gotAck && millis() - t0 > 20000) enterResult(F("Server timeout"));
+        if (!gotAck && millis() - t0 > 1000) retryOrGiveUp();       // no reply from the ESP32
+        else if (gotAck && millis() - t0 > 20000) enterResult(true); // server timeout
       }
-      if (state == UPLOADING) drawUploading();
       break;
 
     case RESULT:
-      handleJoystick();
-      updateBuzzer();
-      if (takeButtonPress()) {
-        outputsOff();
-        msgText = nullptr;
-        restartLive();
-        state = IDLE;
-      } else {
-        drawReview();
-      }
+      if (takeButtonPress() || millis() - resultAt > RESULT_HOLD_MS) backToIdle();
       break;
   }
+  updateLeds();
 }

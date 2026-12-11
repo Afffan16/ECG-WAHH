@@ -125,3 +125,26 @@ def test_viewer_page_is_served(client):
     assert "script-src 'self'" in r.headers["Content-Security-Policy"]
     for f in ("app.js", "app.css", "theme.js", "favicon.svg"):
         assert client.get(f"/static/{f}").status_code == 200
+
+
+def test_list_records_newest_first_and_marks_simulated(client):
+    a = post(client, body()).get_json()["id"]
+    b = post(client, body(device_id="simulated")).get_json()["id"]
+    r = client.get("/api/records?limit=10")
+    assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
+    d = r.get_json()
+    assert d["total"] == 2 and [x["id"] for x in d["records"]] == [b, a]
+    assert [x["simulated"] for x in d["records"]] == [True, False]
+    assert client.get(f"/api/records/{b}").get_json()["simulated"] is True
+
+
+def test_demo_feeder_recordings_are_valid_and_varied():
+    import random
+    import demo_feeder
+    from classifier import classify
+    rng, labels = random.Random(1), set()
+    for _ in range(40):
+        _, s = demo_feeder.make_recording(rng)
+        assert len(s) == 750 and all(type(v) is int and 0 <= v <= 255 for v in s)
+        labels.add(classify(s)["label"])
+    assert "NORMAL" in labels and len(labels) >= 3

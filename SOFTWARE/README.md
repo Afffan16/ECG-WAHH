@@ -325,17 +325,43 @@ The server and the viewer are deployed. What's left, in order:
 
 ## 5. Using the device
 
-| Screen | What you see | What to do |
+The device has no display: the OLED and the joystick are no longer used, and they can stay unplugged. The two LEDs and the buzzer show the state, and every recording appears on the web dashboard.
+
+| State | LEDs and buzzer | What to do |
 |---|---|---|
-| Start-up | `WAHHECG`, `Wi-Fi ECG monitor`, `Not a medical device` for 1.5 s. The joystick's rest position is measured now, so don't touch it. | Wait |
-| **IDLE** | `READY`, `W:OK` or `W:--` (Wi-Fi), `LEAD OK` or `LEAD OFF`, live 2-second waveform | Sit still, then press the record button. With an electrode off it says `Check electrodes`. |
-| **RECORDING** | `REC 1.8/3.0s` and a progress bar, live waveform | Stay still and quiet for 3 s. Removing an electrode aborts (`Lead off - aborted`). |
-| **UPLOADING** | `UPLOADING try 1/3`, the Uno's own BPM and irregularity, `Sending to ESP32...` then `Server: waiting 1s` | Wait (normally under 3 s) |
-| **RESULT** | `ID 4821` and `72 BPM`, the label, the recording with ticks on the R peaks the Uno found, the visible time span top right (`3.0s`, `2.0s`, `1.0s`, `0.5s`) | Joystick left/right: scroll. Up/down: zoom one step per push. Press the stick: whole recording again. Record button: back to IDLE. |
+| Start-up | Both LEDs and one beep for 0.5 s | Wait |
+| **IDLE**, ready | Green blink every 2 s (Wi-Fi up) or red blink every 2 s (Wi-Fi down) | Sit still, then press the record button |
+| **IDLE**, electrode off | Red blinks once per second. Pressing the button gives 2 beeps and doesn't record. | Re-attach the electrodes |
+| **RECORDING** | 1 beep, then green steady for 3 s. An electrode coming off aborts with 2 beeps. | Stay still and quiet |
+| **UPLOADING** | Green and red alternate quickly | Wait (normally under 3 s) |
+| **RESULT** | Normal: green steady, 1 beep. Abnormal (`IRREGULAR`, `BRADYCARDIA`, `TACHYCARDIA`, `ECTOPIC_BEATS`): red steady, 3 beeps. Poor signal: both blink, 2 beeps. | Look at the dashboard. The result clears after 15 s (`RESULT_HOLD_MS`) or on a button press. |
 
-Results: **green LED** = `NORMAL`; **red LED + 3 beeps** = `IRREGULAR`, `BRADYCARDIA`, `TACHYCARDIA` or `ECTOPIC BEATS`; **no LED and "Re-record"** = poor signal. When the server can't be reached the top line shows `OFFLINE`, the label comes from the Uno's own rules (irregularity above 20 %, or BPM outside 50-100; `NO_BEATS` if fewer than 2 beats), and the bottom line gives the reason: `No Wi-Fi`, `Server error/timeout`, `Bad server reply`, `No reply from ESP32`, `Link error (NAK)` or `Server timeout`.
+**Offline:** when the server can't be reached, the result colour **blinks once per second** instead of staying steady, and it comes from the Uno's own rules (irregularity above 20 %, BPM outside 50-100, poor signal if fewer than 2 beats). Offline recordings aren't stored.
 
-Then open the web viewer (`http://<server>:5000/`), enter the sample ID and press **Open**.
+Then open the dashboard at `http://<server>:5000/`. The newest recording opens by itself, and the list refreshes every 10 s. Records labelled **Simulated** come from the demo feeder below, not from the device. The **Device only** filter hides them.
+
+### Demo feeder (simulated recordings)
+
+`server/demo_feeder.py` posts a simulated recording every 5-7 minutes, but only when no real recording has arrived in that time. The recordings are synthetic ECGs (mostly normal, some slow, fast, irregular or with a premature ventricular beat) and go through the normal classifier. They are stored with `device_id = "simulated"` and the dashboard marks them **Simulated**, so they can't be mistaken for measurements. On EC2 it runs as the `wahhecg-demo` service:
+
+```bash
+sudo tee /etc/systemd/system/wahhecg-demo.service > /dev/null <<'EOF'
+[Unit]
+Description=WAHHECG demo feeder (simulated recordings)
+After=wahhecg-api.service
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ECG-WAHH/SOFTWARE/server
+EnvironmentFile=/etc/wahhecg.env
+ExecStart=/home/ubuntu/ECG-WAHH/SOFTWARE/server/.venv/bin/python demo_feeder.py
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload && sudo systemctl enable --now wahhecg-demo
+```
+
+Log: `journalctl -u wahhecg-demo -f`. Stop it: `sudo systemctl disable --now wahhecg-demo`. One record now: `.venv/bin/python demo_feeder.py --once` (with `ECG_API_KEY` set). Other intervals: `--min 2 --max 3`.
 
 ## 6. Interfaces
 
